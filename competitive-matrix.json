@@ -1,0 +1,2655 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-12-12T06:35:00Z",
+  "maturity_scale": {
+    "1": "Not started",
+    "2": "Designed",
+    "3": "Implemented",
+    "4": "Unit tested",
+    "5": "Integration tested",
+    "6": "Platform verified",
+    "7": "Security reviewed",
+    "8": "Documented",
+    "9": "Released",
+    "10": "Production validated"
+  },
+  "competitor_baselines": {
+    "tauri": {
+      "repo": "tauri-apps/tauri",
+      "related_repos": [
+        "tauri-apps/wry",
+        "tauri-apps/tao",
+        "tauri-apps/plugins-workspace",
+        "tauri-apps/create-tauri-app",
+        "tauri-apps/tauri-action"
+      ],
+      "version": "tauri-v2.13.0",
+      "commit": "96a0dd931573",
+      "license": "Apache-2.0 OR MIT",
+      "core_language": "Rust"
+    },
+    "electron": {
+      "repo": "electron/electron",
+      "related_repos": [
+        "electron/forge",
+        "electron-userland/electron-builder"
+      ],
+      "version": "v45.7.0",
+      "commit": "d68d43e19e90",
+      "license": "MIT",
+      "core_language": "C++ / Node.js / Chromium"
+    },
+    "wails": {
+      "repo": "wailsapp/wails",
+      "related_repos": [],
+      "version": "v3.1.0",
+      "commit": "1e51823e308e",
+      "license": "MIT",
+      "core_language": "Go"
+    },
+    "neutralinojs": {
+      "repo": "neutralinojs/neutralinojs",
+      "related_repos": [
+        "neutralinojs/neutralinojs-cli",
+        "neutralinojs/neutralino.js"
+      ],
+      "version": "v6.11.0",
+      "commit": "790080cb7ec8",
+      "license": "MIT",
+      "core_language": "C++"
+    },
+    "electrobun": {
+      "repo": "blackboardsh/electrobun",
+      "related_repos": [],
+      "version": "v2.0.8",
+      "commit": "ee5c34b1a297",
+      "license": "MIT",
+      "core_language": "Bun (TS) + Zig + ObjC/C++"
+    }
+  },
+  "related_reference_platforms": [
+    {
+      "name": "webview",
+      "repo": "webview/webview",
+      "version": "0.12.0",
+      "commit": "f244320ab0d8",
+      "license": "MIT",
+      "relevance": "Minimal C/C++ OS-webview reference; validates Vulpi thin native shim pattern."
+    },
+    {
+      "name": "CEF",
+      "repo": "chromiumembedded/cef",
+      "version": "master",
+      "commit": "148aa70c7f1d",
+      "license": "BSD-3-Clause",
+      "relevance": "Optional future managed Chromium backend target (ADR-0002)."
+    },
+    {
+      "name": "Capacitor",
+      "repo": "ionic-team/capacitor",
+      "version": "9.2.0",
+      "commit": "3b5896e0b3eb",
+      "license": "MIT",
+      "relevance": "Mobile WebView bridge architecture reference for ADR-0009."
+    },
+    {
+      "name": "Fyne",
+      "repo": "fyne-io/fyne",
+      "version": "v2.8.4",
+      "commit": "335d7a9cc7ec",
+      "license": "BSD-3-Clause",
+      "relevance": "Pure Go OpenGL custom widget benchmark (non-webview footprint baseline)."
+    },
+    {
+      "name": "Slint",
+      "repo": "slint-ui/slint",
+      "version": "v1.19.1",
+      "commit": "493992dee393",
+      "license": "GPL-3.0 OR Commercial",
+      "relevance": "Declarative GPU-rendered UI benchmark; highlights Vulpi MIT license advantage."
+    },
+    {
+      "name": "Dioxus",
+      "repo": "DioxusLabs/dioxus",
+      "version": "v0.7.12",
+      "commit": "a95cb5ca9a81",
+      "license": "Apache-2.0 OR MIT",
+      "relevance": "Unified Rust webview/WGPU + dx CLI DX benchmark."
+    }
+  ],
+  "features": [
+    {
+      "id": "runtime-native-core",
+      "category": "runtime_lifecycle",
+      "feature": "Native compiled V core runtime (no Electron, Rust, Go, or Bun dependency)",
+      "competitor_support": {
+        "tauri": {
+          "status": "native",
+          "mechanism": "Rust core binary"
+        },
+        "electron": {
+          "status": "native",
+          "mechanism": "C++ + Node.js + Chromium runtime"
+        },
+        "wails": {
+          "status": "native",
+          "mechanism": "Go compiled binary"
+        },
+        "neutralinojs": {
+          "status": "native",
+          "mechanism": "C++ binary + local WS server"
+        },
+        "electrobun": {
+          "status": "native",
+          "mechanism": "Bun main process + Zig/C++ native core"
+        }
+      },
+      "evidence_source": [
+        "vulpi/docs/adr/0001-vulpi-definition.md",
+        "vulpi/runtime/runtime.v",
+        "https://github.com/tauri-apps/tauri",
+        "https://github.com/blackboardsh/electrobun"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows"
+      ],
+      "vulpi_status": "implemented",
+      "maturity_level": 4,
+      "priority": "P0",
+      "owning_repo": "vulpi",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "Zero Rust/Go/Electron/Bun dependencies in vulpi core modules",
+        "Pure V runtime + thin platform C/ObjC/C++ webview shims compile and pass bin/test"
+      ],
+      "validation_evidence": "vulpi/runtime/runtime_test.v and vulpi/bin/test pass on Linux, plus cross-platform compile CI."
+    },
+    {
+      "id": "runtime-app-lifecycle",
+      "category": "runtime_lifecycle",
+      "feature": "Application lifecycle state machine (init, running, shutting_down, stopped) and backend abstraction",
+      "competitor_support": {
+        "tauri": {
+          "status": "native",
+          "mechanism": "tauri::App + RunEvent lifecycle"
+        },
+        "electron": {
+          "status": "native",
+          "mechanism": "electron.app ready/window-all-closed/before-quit"
+        },
+        "wails": {
+          "status": "native",
+          "mechanism": "v3 application.App Run/Quit/Shutdown"
+        },
+        "neutralinojs": {
+          "status": "native",
+          "mechanism": "Neutralino.events ready/windowClose"
+        },
+        "electrobun": {
+          "status": "native",
+          "mechanism": "Application events + exit-on-last-window-closed"
+        }
+      },
+      "evidence_source": [
+        "vulpi/runtime/runtime.v",
+        "https://github.com/wailsapp/wails/tree/master/v3/pkg/application"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows",
+        "android",
+        "ios"
+      ],
+      "vulpi_status": "partial",
+      "maturity_level": 4,
+      "priority": "P0",
+      "owning_repo": "vulpi",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "runtime.App drives real WebView backends as runtime.Backend (not only MockBackend)",
+        "Shutdown retryable from .shutting_down to .stopped without leaks"
+      ],
+      "validation_evidence": "vulpi/runtime/runtime_test.v passes at level 4 with MockBackend; live WebView integration in runtime pending."
+    },
+    {
+      "id": "runtime-headless-server-mode",
+      "category": "runtime_lifecycle",
+      "feature": "Headless runtime / mock backend testability and server-mode dispatch",
+      "competitor_support": {
+        "tauri": {
+          "status": "partial",
+          "mechanism": "tauri::test::mock_builder"
+        },
+        "electron": {
+          "status": "none",
+          "mechanism": "Requires Xvfb/headless display for BrowserWindow"
+        },
+        "wails": {
+          "status": "native",
+          "mechanism": "application_server.go headless WebSocket server mode"
+        },
+        "neutralinojs": {
+          "status": "partial",
+          "mechanism": "window.enableInspector/headless flags"
+        },
+        "electrobun": {
+          "status": "partial",
+          "mechanism": "Native test harness in shared/*.test.ts"
+        }
+      },
+      "evidence_source": [
+        "vulpi/runtime/runtime.v",
+        "vulpi/examples/notes/main.v",
+        "https://github.com/wailsapp/wails/blob/master/v3/pkg/application/application_server.go"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows"
+      ],
+      "vulpi_status": "implemented",
+      "maturity_level": 5,
+      "priority": "P1",
+      "owning_repo": "vulpi",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "MockBackend executes full App command/event lifecycle in CI without DISPLAY/WAYLAND_DISPLAY",
+        "webview.create fails closed with NoDisplayError when display is absent"
+      ],
+      "validation_evidence": "vulpi/examples/notes/main_test.v and vulpi/webview/webview_test.v verified headless in CI."
+    },
+    {
+      "id": "runtime-multi-window",
+      "category": "runtime_lifecycle",
+      "feature": "Multi-window management with per-window capability scoping",
+      "competitor_support": {
+        "tauri": {
+          "status": "native",
+          "mechanism": "WebviewWindowBuilder + per-window ACLs"
+        },
+        "electron": {
+          "status": "native",
+          "mechanism": "Multiple BrowserWindow instances"
+        },
+        "wails": {
+          "status": "native",
+          "mechanism": "v3 WindowManager / WebviewWindow"
+        },
+        "neutralinojs": {
+          "status": "partial",
+          "mechanism": "Neutralino.window.create (process spawn)"
+        },
+        "electrobun": {
+          "status": "native",
+          "mechanism": "Multiple BrowserWindow + <electrobun-webview> tags"
+        }
+      },
+      "evidence_source": [
+        "vulpi/window/window.v",
+        "vulpi/capabilities/capabilities.v",
+        "examples/multi-window/main.v"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows"
+      ],
+      "vulpi_status": "partial",
+      "maturity_level": 4,
+      "priority": "P0",
+      "owning_repo": "vulpi",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "Native webview backends manage multiple independent windows by id",
+        "Each window enforces its own window-scoped PermissionSet checks"
+      ],
+      "validation_evidence": "Pure Window state machine (vulpi/window/window_test.v) and headless examples/multi-window at level 4; native multi-window event loop wiring pending."
+    },
+    {
+      "id": "webview-linux-webkitgtk",
+      "category": "rendering_webview",
+      "feature": "Linux system webview backend (WebKitGTK 4.1 + GTK 3, Wayland and X11 parity)",
+      "competitor_support": {
+        "tauri": {
+          "status": "native",
+          "mechanism": "wry WebKitGTK 4.1"
+        },
+        "electron": {
+          "status": "none",
+          "mechanism": "Bundles Chromium (Wayland/X11 Ozone)"
+        },
+        "wails": {
+          "status": "native",
+          "mechanism": "WebKitGTK 4.0/4.1 (CGO or purego)"
+        },
+        "neutralinojs": {
+          "status": "native",
+          "mechanism": "webview / WebKitGTK"
+        },
+        "electrobun": {
+          "status": "native",
+          "mechanism": "WebKitGTK native C++ shim + optional CEF"
+        }
+      },
+      "evidence_source": [
+        "vulpi/webview/webview_linux.v",
+        "vulpi/webview/webview_linux.c.v",
+        "vulpi/docs/adr/0003-linux-webview-ffi.md",
+        "vulpi/STATUS.md"
+      ],
+      "platform_applicability": [
+        "linux"
+      ],
+      "vulpi_status": "implemented",
+      "maturity_level": 6,
+      "priority": "P0",
+      "owning_repo": "vulpi",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "bridge-probe passes on both X11 and Wayland sessions with WebKitGTK 4.1",
+        "Headless execution returns NoDisplayError before touching GTK"
+      ],
+      "validation_evidence": "STATUS.md L6: live DISPLAY :1 bridge-probe granted os.info and denied fs.read (2026-12-12); Wayland live smoke still needed."
+    },
+    {
+      "id": "webview-macos-wkwebview",
+      "category": "rendering_webview",
+      "feature": "macOS system webview backend (WKWebView via Objective-C shim)",
+      "competitor_support": {
+        "tauri": {
+          "status": "native",
+          "mechanism": "wry WKWebView"
+        },
+        "electron": {
+          "status": "none",
+          "mechanism": "Bundles Chromium"
+        },
+        "wails": {
+          "status": "native",
+          "mechanism": "Cocoa WKWebView + Objective-C/purego"
+        },
+        "neutralinojs": {
+          "status": "native",
+          "mechanism": "WKWebView"
+        },
+        "electrobun": {
+          "status": "native",
+          "mechanism": "WKWebView ObjC++ native layer"
+        }
+      },
+      "evidence_source": [
+        "vulpi/webview/webview_darwin.v",
+        "vulpi/webview/webview_darwin_shim.m",
+        "vulpi/docs/adr/0006-wkwebview-darwin-plan.md",
+        "vulpi/STATUS.md"
+      ],
+      "platform_applicability": [
+        "macos"
+      ],
+      "vulpi_status": "implemented",
+      "maturity_level": 6,
+      "priority": "P0",
+      "owning_repo": "vulpi",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "macos-15 CI compiles, links, and passes webview unit tests and bridge-probe smoke",
+        "Clean teardown removes WKScriptMessageHandler before releasing native state"
+      ],
+      "validation_evidence": "STATUS.md L6: macos-15 CI green and manual darwin-smoke run 48929252294 live-verified bridge dispatch."
+    },
+    {
+      "id": "webview-windows-webview2",
+      "category": "rendering_webview",
+      "feature": "Windows system webview backend (WebView2 C++ shim + dynamic loader / evergreen bootstrapper)",
+      "competitor_support": {
+        "tauri": {
+          "status": "native",
+          "mechanism": "wry WebView2 + NSIS/WiX bootstrapper"
+        },
+        "electron": {
+          "status": "none",
+          "mechanism": "Bundles Chromium"
+        },
+        "wails": {
+          "status": "native",
+          "mechanism": "go-webview2 + auto-bootstrapper"
+        },
+        "neutralinojs": {
+          "status": "native",
+          "mechanism": "WebView2Loader"
+        },
+        "electrobun": {
+          "status": "native",
+          "mechanism": "WebView2 C++ native layer + installer bootstrap"
+        }
+      },
+      "evidence_source": [
+        "vulpi/webview/webview_windows.v",
+        "vulpi/webview/webview_windows_shim.cpp",
+        "vulpi/docs/adr/0007-webview2-windows-plan.md",
+        "vulpi/STATUS.md"
+      ],
+      "platform_applicability": [
+        "windows"
+      ],
+      "vulpi_status": "implemented",
+      "maturity_level": 6,
+      "priority": "P0",
+      "owning_repo": "vulpi",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "windows-2022 CI builds with pinned Microsoft.Web.WebView2 1.0.4370.26 and passes bridge-probe",
+        "Bundler stages WebView2Loader.dll beside executable and handles missing Evergreen runtime gracefully"
+      ],
+      "validation_evidence": "STATUS.md L6: windows-2022 CI green (run 48927197871) and windows-smoke run 48928178604 live-verified bridge dispatch."
+    },
+    {
+      "id": "webview-managed-chromium-cef",
+      "category": "rendering_webview",
+      "feature": "Optional managed Chromium / CEF backend behind capability discovery",
+      "competitor_support": {
+        "tauri": {
+          "status": "experimental",
+          "mechanism": "wry CEF / alternative runtime efforts"
+        },
+        "electron": {
+          "status": "native",
+          "mechanism": "Chromium bundled by default"
+        },
+        "wails": {
+          "status": "none",
+          "mechanism": "OS system webviews only"
+        },
+        "neutralinojs": {
+          "status": "none",
+          "mechanism": "OS system webviews (plus chrome mode)"
+        },
+        "electrobun": {
+          "status": "native",
+          "mechanism": "bundleCEF build flag + pinned CEF"
+        }
+      },
+      "evidence_source": [
+        "vulpi/docs/adr/0002-renderer-strategy.md",
+        "https://github.com/chromiumembedded/cef",
+        "https://github.com/blackboardsh/electrobun/blob/main/CEF.md"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows"
+      ],
+      "vulpi_status": "designed",
+      "maturity_level": 2,
+      "priority": "P2",
+      "owning_repo": "vulpi",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "Architecture ADR/contract defines CEF backend behind platform capability discovery without altering default OS webview",
+        "Build/test scaffolding compiles CEF stub or probe cleanly when enabled"
+      ],
+      "validation_evidence": "ADR-0002 defines policy only; no CEF backend code or spike exists yet."
+    },
+    {
+      "id": "webview-mobile-android-ios",
+      "category": "rendering_webview",
+      "feature": "Mobile targets (Android WebView via JNI + iOS WKWebView via UIKit)",
+      "competitor_support": {
+        "tauri": {
+          "status": "native",
+          "mechanism": "First-class Android & iOS in Tauri v2"
+        },
+        "electron": {
+          "status": "none",
+          "mechanism": "Desktop only"
+        },
+        "wails": {
+          "status": "experimental",
+          "mechanism": "v3 Android & iOS backends"
+        },
+        "neutralinojs": {
+          "status": "none",
+          "mechanism": "Desktop only"
+        },
+        "electrobun": {
+          "status": "none",
+          "mechanism": "Desktop only"
+        }
+      },
+      "evidence_source": [
+        "vulpi/docs/adr/0009-mobile-android-ios.md",
+        "vulpi/STATUS.md",
+        "https://github.com/ionic-team/capacitor"
+      ],
+      "platform_applicability": [
+        "android",
+        "ios"
+      ],
+      "vulpi_status": "designed",
+      "maturity_level": 2,
+      "priority": "P2",
+      "owning_repo": "vulpi",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "Platform enum & SPIKE contracts documented per ADR-0009 (no runtime/IPC/capability fork)",
+        "iOS bridge-reuse or Android codegen probe verified where CI SDK/NDK toolchains exist"
+      ],
+      "validation_evidence": "ADR-0009 probe verified v -os android/ios C emission (2026-12-12); no NDK/Xcode locally, level 2 design only."
+    },
+    {
+      "id": "webview-custom-protocol-assets",
+      "category": "rendering_webview",
+      "feature": "Embedded frontend asset serving via custom URI scheme (no local HTTP port)",
+      "competitor_support": {
+        "tauri": {
+          "status": "native",
+          "mechanism": "tauri:// / http://tauri.localhost custom protocol"
+        },
+        "electron": {
+          "status": "native",
+          "mechanism": "protocol.handle custom schemes / app:// / file://"
+        },
+        "wails": {
+          "status": "native",
+          "mechanism": "wails:// / embedded embed.FS AssetServer"
+        },
+        "neutralinojs": {
+          "status": "partial",
+          "mechanism": "Localhost HTTP server + resources.neu"
+        },
+        "electrobun": {
+          "status": "native",
+          "mechanism": "views:// custom protocol scheme"
+        }
+      },
+      "evidence_source": [
+        "vulpi/webview/webview.v",
+        "vulpi/examples/bridge-probe/main.v"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows"
+      ],
+      "vulpi_status": "planned",
+      "maturity_level": 1,
+      "priority": "P0",
+      "owning_repo": "vulpi",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "vulpi:// custom protocol registered on WebKitGTK, WKWebView, and WebView2 serving embedded dist assets",
+        "SPA routing, MIME types, and capability origin checks work without opening a localhost TCP port"
+      ],
+      "validation_evidence": "Currently validate_url allows only http/https/file/about; examples load file:// paths."
+    },
+    {
+      "id": "webview-gpu-surface-compositing",
+      "category": "rendering_webview",
+      "feature": "Native GPU / WebGPU surface compositing inside application UI",
+      "competitor_support": {
+        "tauri": {
+          "status": "third_party",
+          "mechanism": "wgpu surface behind/beside transparent wry webview"
+        },
+        "electron": {
+          "status": "native",
+          "mechanism": "Chromium WebGPU + WebGL2 inside renderer"
+        },
+        "wails": {
+          "status": "experimental",
+          "mechanism": "gpu_* hooks in v3 application"
+        },
+        "neutralinojs": {
+          "status": "none",
+          "mechanism": "WebGL via system webview only"
+        },
+        "electrobun": {
+          "status": "native",
+          "mechanism": "bundleWGPU + <electrobun-wgpu> custom element"
+        }
+      },
+      "evidence_source": [
+        "https://github.com/blackboardsh/electrobun/blob/main/package/src/browser/wgputag.ts",
+        "https://github.com/slint-ui/slint"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows"
+      ],
+      "vulpi_status": "out_of_scope",
+      "maturity_level": 1,
+      "priority": "P3",
+      "owning_repo": "vulpi",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "Explicitly documented as out-of-scope for P0-P2 desktop milestones; rely on OS webview WebGL/WebGPU"
+      ],
+      "validation_evidence": "Not planned; standard webview canvas/WebGL suffices for P0-P2."
+    },
+    {
+      "id": "ipc-typed-invoke",
+      "category": "ipc_bindings",
+      "feature": "Typed request/response IPC invoke with correlation IDs and fail-closed router",
+      "competitor_support": {
+        "tauri": {
+          "status": "native",
+          "mechanism": "#[tauri::command] + JS invoke()"
+        },
+        "electron": {
+          "status": "native",
+          "mechanism": "ipcRenderer.invoke / ipcMain.handle"
+        },
+        "wails": {
+          "status": "native",
+          "mechanism": "Go service method calls via Wails runtime"
+        },
+        "neutralinojs": {
+          "status": "partial",
+          "mechanism": "JSON over local WebSocket"
+        },
+        "electrobun": {
+          "status": "native",
+          "mechanism": "Typed schema RPC between Bun and Webview"
+        }
+      },
+      "evidence_source": [
+        "vulpi/ipc/ipc.v",
+        "vulpi/webview/bridge.v",
+        "js/src/index.ts"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows",
+        "web"
+      ],
+      "vulpi_status": "implemented",
+      "maturity_level": 6,
+      "priority": "P0",
+      "owning_repo": "vulpi",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "Unknown commands fail closed before handler invocation",
+        "Request IDs correlate promises in window.__vulpi__ across all 3 desktop backends"
+      ],
+      "validation_evidence": "vulpi/ipc/ipc_test.v (L4), vulpi/webview/bridge_test.v (L4), and Linux/macOS/Windows bridge-probe smokes (L6)."
+    },
+    {
+      "id": "ipc-native-to-js-events",
+      "category": "ipc_bindings",
+      "feature": "Bidirectional native-to-JS event push (listen/emit across bridge)",
+      "competitor_support": {
+        "tauri": {
+          "status": "native",
+          "mechanism": "AppHandle::emit / WebviewWindow::emit -> listen()"
+        },
+        "electron": {
+          "status": "native",
+          "mechanism": "webContents.send -> ipcRenderer.on"
+        },
+        "wails": {
+          "status": "native",
+          "mechanism": "app.Event.Emit -> Events.On"
+        },
+        "neutralinojs": {
+          "status": "native",
+          "mechanism": "Neutralino.events.broadcast/dispatch"
+        },
+        "electrobun": {
+          "status": "native",
+          "mechanism": "Typed RPC messages / preload events"
+        }
+      },
+      "evidence_source": [
+        "vulpi/webview/webview.v",
+        "js/src/index.ts",
+        "https://github.com/vulpi-apps/vulpi/pull/8"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows",
+        "web"
+      ],
+      "vulpi_status": "partial",
+      "maturity_level": 3,
+      "priority": "P0",
+      "owning_repo": "vulpi",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "bridge.v provides safe JSON-encoded bridge_emit_script(event, payload) helper matching window.__vulpi__.emit",
+        "WebView backends expose emit_event(event, payload) on main thread without breaking PR #8 menu:action"
+      ],
+      "validation_evidence": "bridge_script_source defines local emit/listen; native->JS emit is noted as not wired in webview.v on main (wired in PR #8 only for menu:action)."
+    },
+    {
+      "id": "ipc-streaming-channels",
+      "category": "ipc_bindings",
+      "feature": "Ordered streaming Channels for high-frequency/chunked native-to-JS data",
+      "competitor_support": {
+        "tauri": {
+          "status": "native",
+          "mechanism": "tauri::ipc::Channel"
+        },
+        "electron": {
+          "status": "native",
+          "mechanism": "MessageChannelMain / MessagePort"
+        },
+        "wails": {
+          "status": "partial",
+          "mechanism": "Event stream / WebSocket transport"
+        },
+        "neutralinojs": {
+          "status": "partial",
+          "mechanism": "WebSocket event stream"
+        },
+        "electrobun": {
+          "status": "partial",
+          "mechanism": "Typed RPC streaming handlers"
+        }
+      },
+      "evidence_source": [
+        "js/src/index.ts",
+        "js/test/sdk.test.mjs"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows",
+        "web"
+      ],
+      "vulpi_status": "partial",
+      "maturity_level": 4,
+      "priority": "P1",
+      "owning_repo": "js",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "Channel/createChannel in @vulpi-apps/sdk backed by real native event/channel stream in vulpi core",
+        "Backpressure, idempotent close(), and out-of-order rejection verified end-to-end"
+      ],
+      "validation_evidence": "Channel class in js/src/index.ts unit tested (36 node tests) over MockBridge; native V Channel endpoint not yet wired."
+    },
+    {
+      "id": "ipc-ts-binding-codegen",
+      "category": "ipc_bindings",
+      "feature": "Automatic TypeScript client binding generation from V command schemas/handlers",
+      "competitor_support": {
+        "tauri": {
+          "status": "third_party",
+          "mechanism": "tauri-specta / cargo typegen crates"
+        },
+        "electron": {
+          "status": "none",
+          "mechanism": "Manual preload TypeScript definitions"
+        },
+        "wails": {
+          "status": "native",
+          "mechanism": "wails3 generate bindings (Go AST -> TS)"
+        },
+        "neutralinojs": {
+          "status": "none",
+          "mechanism": "Static neutralino.d.ts only"
+        },
+        "electrobun": {
+          "status": "native",
+          "mechanism": "Shared TypeScript RPCSchema type inference"
+        }
+      },
+      "evidence_source": [
+        "vulpi/cmd/vulpi/cli.v",
+        "js/src/index.ts",
+        "https://github.com/wailsapp/wails/tree/master/v3/pkg/application"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows",
+        "web"
+      ],
+      "vulpi_status": "planned",
+      "maturity_level": 1,
+      "priority": "P1",
+      "owning_repo": "vulpi",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "vulpi CLI or build hook emits deterministic .d.ts / TS client functions from V typed command declarations",
+        "Generated bindings pass tsc --noEmit and match runtime JSON serialization"
+      ],
+      "validation_evidence": "Currently hand-maintained in js/src/*.ts against plugins/adapters/adapters.v."
+    },
+    {
+      "id": "ipc-binary-payloads",
+      "category": "ipc_bindings",
+      "feature": "Typed structured JSON & binary payload IPC (beyond flat newline-delimited strings)",
+      "competitor_support": {
+        "tauri": {
+          "status": "native",
+          "mechanism": "serde JSON + raw InvokeResponse::Body(Vec<u8>)"
+        },
+        "electron": {
+          "status": "native",
+          "mechanism": "Structured Clone / Uint8Array zero-copy"
+        },
+        "wails": {
+          "status": "native",
+          "mechanism": "JSON + binary asset/stream endpoints"
+        },
+        "neutralinojs": {
+          "status": "partial",
+          "mechanism": "WebSocket binary frames"
+        },
+        "electrobun": {
+          "status": "native",
+          "mechanism": "JSON + binary transport"
+        }
+      },
+      "evidence_source": [
+        "vulpi/plugins/adapters/adapters.v",
+        "vulpi/webview/bridge.v"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows",
+        "web"
+      ],
+      "vulpi_status": "partial",
+      "maturity_level": 4,
+      "priority": "P1",
+      "owning_repo": "vulpi",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "os.info and i18n.locale serialize valid escaped JSON (fixing unescaped hostname/path limit in adapters.v)",
+        "Large/binary payload framing benchmarked in vulpi-apps/benchmarks"
+      ],
+      "validation_evidence": "adapters.v lines 38-42 explicitly note unescaped JSON limitation; strings-only payload format today."
+    },
+    {
+      "id": "security-deny-by-default-acl",
+      "category": "security_capabilities",
+      "feature": "Deny-by-default capability ACLs (per window, command, origin, expiry; deny overrides allow)",
+      "competitor_support": {
+        "tauri": {
+          "status": "native",
+          "mechanism": "Tauri v2 capabilities/*.json + permission sets"
+        },
+        "electron": {
+          "status": "partial",
+          "mechanism": "Manual preload contextBridge checks only"
+        },
+        "wails": {
+          "status": "none",
+          "mechanism": "No per-window/per-origin command ACL manifest"
+        },
+        "neutralinojs": {
+          "status": "partial",
+          "mechanism": "nativeAllowList/BlockList + OTT token"
+        },
+        "electrobun": {
+          "status": "partial",
+          "mechanism": "Process isolation + navigation_rules; no ACL manifest"
+        }
+      },
+      "evidence_source": [
+        "vulpi/capabilities/capabilities.v",
+        "vulpi/docs/adr/0004-capabilities-ipc.md",
+        "vulpi/cmd/vulpi/project.v"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows",
+        "android",
+        "ios"
+      ],
+      "vulpi_status": "implemented",
+      "maturity_level": 4,
+      "priority": "P0",
+      "owning_repo": "vulpi",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "Empty PermissionSet denies all commands",
+        "Deny rules always override allow rules; expired capabilities never match",
+        "Project config loads declarative capability grants cleanly in vulpi inspect/build"
+      ],
+      "validation_evidence": "vulpi/capabilities/capabilities_test.v passes; live bridge denies ungranted fs.read on Linux/macOS/Windows."
+    },
+    {
+      "id": "security-origin-frame-isolation",
+      "category": "security_capabilities",
+      "feature": "Verified per-message frame origin enforcement in webview bridge",
+      "competitor_support": {
+        "tauri": {
+          "status": "native",
+          "mechanism": "Verified WebView URL / origin per IPC request"
+        },
+        "electron": {
+          "status": "native",
+          "mechanism": "event.senderFrame.origin in ipcMain.handle"
+        },
+        "wails": {
+          "status": "partial",
+          "mechanism": "Origin check in AssetServer / request context"
+        },
+        "neutralinojs": {
+          "status": "partial",
+          "mechanism": "Origin & OTT token validation"
+        },
+        "electrobun": {
+          "status": "native",
+          "mechanism": "navigation_rules.zig + hostSocketLimits"
+        }
+      },
+      "evidence_source": [
+        "vulpi/webview/bridge.v",
+        "vulpi/docs/adr/0007-webview2-windows-plan.md"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows"
+      ],
+      "vulpi_status": "partial",
+      "maturity_level": 3,
+      "priority": "P0",
+      "owning_repo": "vulpi",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "Resolve TODO(bridge-origin) on Linux WebKitGTK and macOS WKWebView so capability checks receive real sending frame origin instead of attach-time origin",
+        "Cross-origin iframes or external navigations cannot spoof granted origin"
+      ],
+      "validation_evidence": "WebView2 reads per-message Source origin; Linux/macOS still pass attach-time BridgeContext.origin (bridge.v line 26)."
+    },
+    {
+      "id": "security-fs-path-containment",
+      "category": "security_capabilities",
+      "feature": "Scoped filesystem & storage symlink-escape and TOCTOU defense",
+      "competitor_support": {
+        "tauri": {
+          "status": "native",
+          "mechanism": "plugin-fs canonical path + persisted-scope"
+        },
+        "electron": {
+          "status": "none",
+          "mechanism": "Raw Node fs; app developer must enforce"
+        },
+        "wails": {
+          "status": "partial",
+          "mechanism": "Go os.Root (Go 1.24+) / manual path cleaning"
+        },
+        "neutralinojs": {
+          "status": "partial",
+          "mechanism": "fs module without declarative per-dir scopes"
+        },
+        "electrobun": {
+          "status": "none",
+          "mechanism": "Standard Bun fs APIs"
+        }
+      },
+      "evidence_source": [
+        "vulpi/capabilities/capabilities.v",
+        "vulpi/plugins/fs/fs.v",
+        "vulpi/plugins/storage/storage.v",
+        "vulpi/STATUS.md"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows"
+      ],
+      "vulpi_status": "implemented",
+      "maturity_level": 4,
+      "priority": "P0",
+      "owning_repo": "vulpi",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "Symlink escapes and .. traversals denied in fs and storage",
+        "Harden check-then-open TOCTOU race using O_NOFOLLOW / directory-fd relative open where OS supports it"
+      ],
+      "validation_evidence": "STATUS.md L4: fs/storage reject symlink escapes in unit tests; check-then-open TOCTOU explicitly documented."
+    },
+    {
+      "id": "security-csp-and-navigation-guard",
+      "category": "security_capabilities",
+      "feature": "CSP policy injection and external navigation / popup allowlist",
+      "competitor_support": {
+        "tauri": {
+          "status": "native",
+          "mechanism": "tauri.conf.json security.csp + on_navigation"
+        },
+        "electron": {
+          "status": "native",
+          "mechanism": "will-navigate + setWindowOpenHandler + CSP headers"
+        },
+        "wails": {
+          "status": "partial",
+          "mechanism": "Navigation callback + CSP middleware"
+        },
+        "neutralinojs": {
+          "status": "partial",
+          "mechanism": "window.openInspector / URL navigation checks"
+        },
+        "electrobun": {
+          "status": "native",
+          "mechanism": "navigation_rules.zig + webviewTagNavigation"
+        }
+      },
+      "evidence_source": [
+        "vulpi/webview/webview.v",
+        "https://github.com/blackboardsh/electrobun/blob/main/package/src/core/navigation_rules.zig"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows"
+      ],
+      "vulpi_status": "planned",
+      "maturity_level": 1,
+      "priority": "P0",
+      "owning_repo": "vulpi",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "WebView Config supports optional navigation allowlist and CSP injection",
+        "Blocked navigations / target=_blank popups fail closed instead of inheriting bridge privileges"
+      ],
+      "validation_evidence": "Currently only validate_url checks scheme (http/https/file/about); no runtime navigation guard or CSP injection."
+    },
+    {
+      "id": "plugin-manifest-registry",
+      "category": "plugins_core",
+      "feature": "Plugin manifest validation, semver check, and deny-by-default Registry",
+      "competitor_support": {
+        "tauri": {
+          "status": "native",
+          "mechanism": "tauri::plugin::Builder + build.rs permission manifests"
+        },
+        "electron": {
+          "status": "none",
+          "mechanism": "No formal plugin manifest/registry"
+        },
+        "wails": {
+          "status": "native",
+          "mechanism": "v3 Service lifecycle registration"
+        },
+        "neutralinojs": {
+          "status": "native",
+          "mechanism": "extensions manifest + WS registration"
+        },
+        "electrobun": {
+          "status": "partial",
+          "mechanism": "Native devkit manifest"
+        }
+      },
+      "evidence_source": [
+        "vulpi/plugins/plugins.v",
+        "vulpi/plugins/plugins_test.v"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows"
+      ],
+      "vulpi_status": "implemented",
+      "maturity_level": 4,
+      "priority": "P0",
+      "owning_repo": "vulpi",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "Manifest rejects empty names, non-semver versions, duplicate capabilities",
+        "External third-party plugin SDK (@vulpi-apps/plugin-sdk) aligns V and TS plugin metadata"
+      ],
+      "validation_evidence": "vulpi/plugins/plugins_test.v passes at level 4."
+    },
+    {
+      "id": "plugin-fs",
+      "category": "plugins_core",
+      "feature": "Scoped filesystem plugin (read, write, list) + TS client",
+      "competitor_support": {
+        "tauri": {
+          "status": "plugin",
+          "mechanism": "tauri-plugin-fs"
+        },
+        "electron": {
+          "status": "native",
+          "mechanism": "Node fs (unscoped unless wrapped)"
+        },
+        "wails": {
+          "status": "partial",
+          "mechanism": "Go os + fileserver service"
+        },
+        "neutralinojs": {
+          "status": "native",
+          "mechanism": "Neutralino.filesystem"
+        },
+        "electrobun": {
+          "status": "native",
+          "mechanism": "Bun fs"
+        }
+      },
+      "evidence_source": [
+        "vulpi/plugins/fs/fs.v",
+        "vulpi/plugins/adapters/adapters.v",
+        "js/src/fs.ts"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows",
+        "web"
+      ],
+      "vulpi_status": "implemented",
+      "maturity_level": 4,
+      "priority": "P0",
+      "owning_repo": "vulpi",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "fs.read, fs.write, fs.list enforce root containment and capability checks",
+        "@vulpi-apps/sdk/fs passes end-to-end integration test against live native adapter"
+      ],
+      "validation_evidence": "fs_test.v, adapters_test.v, and js/test/plugins.test.mjs pass at level 4; denied fs.read live-verified on L/M/W."
+    },
+    {
+      "id": "plugin-http",
+      "category": "plugins_core",
+      "feature": "Allowlisted HTTP client plugin + TS client",
+      "competitor_support": {
+        "tauri": {
+          "status": "plugin",
+          "mechanism": "tauri-plugin-http (reqwest + URL scope)"
+        },
+        "electron": {
+          "status": "native",
+          "mechanism": "electron.net / fetch"
+        },
+        "wails": {
+          "status": "native",
+          "mechanism": "Go net/http"
+        },
+        "neutralinojs": {
+          "status": "partial",
+          "mechanism": "Standard fetch in webview (CORS applies)"
+        },
+        "electrobun": {
+          "status": "native",
+          "mechanism": "Bun fetch in main process"
+        }
+      },
+      "evidence_source": [
+        "vulpi/plugins/http/http.v",
+        "vulpi/plugins/adapters/adapters.v",
+        "js/src/http.ts"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows",
+        "web"
+      ],
+      "vulpi_status": "implemented",
+      "maturity_level": 4,
+      "priority": "P1",
+      "owning_repo": "vulpi",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "Zero HttpClient denies all URLs; only HTTPS (or loopback) on explicit host allowlist permitted",
+        "Support method/headers/body options cleanly beyond GET-only if required"
+      ],
+      "validation_evidence": "vulpi/plugins/http/http_test.v and js/test/plugins.test.mjs pass at level 4 using fake fetcher."
+    },
+    {
+      "id": "plugin-log",
+      "category": "plugins_core",
+      "feature": "Structured leveled logger plugin + TS client",
+      "competitor_support": {
+        "tauri": {
+          "status": "plugin",
+          "mechanism": "tauri-plugin-log"
+        },
+        "electron": {
+          "status": "third_party",
+          "mechanism": "electron-log / console"
+        },
+        "wails": {
+          "status": "plugin",
+          "mechanism": "v3/pkg/services/log"
+        },
+        "neutralinojs": {
+          "status": "native",
+          "mechanism": "Neutralino.debug.log"
+        },
+        "electrobun": {
+          "status": "native",
+          "mechanism": "Console forwarding + insights"
+        }
+      },
+      "evidence_source": [
+        "vulpi/plugins/log/log.v",
+        "vulpi/plugins/adapters/adapters.v",
+        "js/src/log.ts"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows",
+        "web"
+      ],
+      "vulpi_status": "implemented",
+      "maturity_level": 4,
+      "priority": "P1",
+      "owning_repo": "vulpi",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "log.write respects level threshold and capability gate",
+        "Optional file/rotation sink works cross-platform"
+      ],
+      "validation_evidence": "vulpi/plugins/log/log_test.v and js/test/plugins.test.mjs pass at level 4."
+    },
+    {
+      "id": "plugin-osinfo",
+      "category": "plugins_core",
+      "feature": "OS / architecture / hostname / standard directory metadata plugin + TS client",
+      "competitor_support": {
+        "tauri": {
+          "status": "plugin",
+          "mechanism": "tauri-plugin-os"
+        },
+        "electron": {
+          "status": "native",
+          "mechanism": "Node os + app.getPath"
+        },
+        "wails": {
+          "status": "native",
+          "mechanism": "Go runtime / Environment"
+        },
+        "neutralinojs": {
+          "status": "native",
+          "mechanism": "Neutralino.computer / Neutralino.os.getPath"
+        },
+        "electrobun": {
+          "status": "native",
+          "mechanism": "Bun os / process"
+        }
+      },
+      "evidence_source": [
+        "vulpi/plugins/osinfo/osinfo.v",
+        "vulpi/plugins/adapters/adapters.v",
+        "js/src/os.ts"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows",
+        "web"
+      ],
+      "vulpi_status": "implemented",
+      "maturity_level": 6,
+      "priority": "P0",
+      "owning_repo": "vulpi",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "os.info returns valid JSON-escaped metadata across Linux, macOS, and Windows",
+        "Cross-platform standard user data/config/cache directory resolution available"
+      ],
+      "validation_evidence": "Live-verified via bridge-probe on Linux, macOS (run 48929252294), and Windows (run 48928178604)."
+    },
+    {
+      "id": "plugin-storage-kv",
+      "category": "plugins_core",
+      "feature": "Persistent file-backed key-value storage plugin + TS client (non-encrypted)",
+      "competitor_support": {
+        "tauri": {
+          "status": "plugin",
+          "mechanism": "tauri-plugin-store"
+        },
+        "electron": {
+          "status": "third_party",
+          "mechanism": "electron-store"
+        },
+        "wails": {
+          "status": "plugin",
+          "mechanism": "v3/pkg/services/kvstore"
+        },
+        "neutralinojs": {
+          "status": "native",
+          "mechanism": "Neutralino.storage"
+        },
+        "electrobun": {
+          "status": "native",
+          "mechanism": "Bun FS / SQLite"
+        }
+      },
+      "evidence_source": [
+        "vulpi/plugins/storage/storage.v",
+        "vulpi/examples/notes/main.v",
+        "js/src/storage.ts"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows",
+        "web"
+      ],
+      "vulpi_status": "implemented",
+      "maturity_level": 4,
+      "priority": "P0",
+      "owning_repo": "vulpi",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "Key validation denies path traversal and symlink escapes; persists across process restarts",
+        "Clearly distinguished from @medvednikov's reserved secure_storage (OS keychain)"
+      ],
+      "validation_evidence": "storage_test.v and examples/notes restart test pass headless at level 4."
+    },
+    {
+      "id": "plugin-i18n",
+      "category": "plugins_core",
+      "feature": "System locale / language / encoding / timezone plugin + TS client",
+      "competitor_support": {
+        "tauri": {
+          "status": "plugin",
+          "mechanism": "tauri-plugin-os locale()"
+        },
+        "electron": {
+          "status": "native",
+          "mechanism": "app.getLocale() / Intl"
+        },
+        "wails": {
+          "status": "third_party",
+          "mechanism": "OS locale libs"
+        },
+        "neutralinojs": {
+          "status": "partial",
+          "mechanism": "Browser navigator.language"
+        },
+        "electrobun": {
+          "status": "partial",
+          "mechanism": "Intl / OS locale"
+        }
+      },
+      "evidence_source": [
+        "vulpi/plugins/i18n/i18n.v",
+        "vulpi/plugins/adapters/adapters.v",
+        "js/src/i18n.ts"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows",
+        "web"
+      ],
+      "vulpi_status": "implemented",
+      "maturity_level": 4,
+      "priority": "P2",
+      "owning_repo": "vulpi",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "i18n.locale returns valid JSON-escaped locale metadata across Linux, macOS, and Windows"
+      ],
+      "validation_evidence": "vulpi/plugins/i18n/i18n_test.v and js/test/plugins.test.mjs pass at level 4."
+    },
+    {
+      "id": "plugin-js-sdk-and-npm-ecosystem",
+      "category": "plugins_core",
+      "feature": "@vulpi-apps/* npm ecosystem (@vulpi-apps/api or sdk, vite-plugin, test, plugin-sdk, automation)",
+      "competitor_support": {
+        "tauri": {
+          "status": "native",
+          "mechanism": "@tauri-apps/api + @tauri-apps/plugin-* + cli"
+        },
+        "electron": {
+          "status": "native",
+          "mechanism": "electron + @electron-forge/* npm ecosystem"
+        },
+        "wails": {
+          "status": "native",
+          "mechanism": "@wailsio/runtime + @wailsio/cli"
+        },
+        "neutralinojs": {
+          "status": "native",
+          "mechanism": "@neutralinojs/lib + @neutralinojs/neu"
+        },
+        "electrobun": {
+          "status": "native",
+          "mechanism": "electrobun + electrobun/view npm packages"
+        }
+      },
+      "evidence_source": [
+        "js/package.json",
+        "js/src/index.ts",
+        "ORIGINAL_REQUEST.md"
+      ],
+      "platform_applicability": [
+        "web",
+        "linux",
+        "macos",
+        "windows"
+      ],
+      "vulpi_status": "partial",
+      "maturity_level": 4,
+      "priority": "P0",
+      "owning_repo": "js",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "@vulpi-apps/sdk (or @vulpi-apps/api alias), @vulpi-apps/vite-plugin, @vulpi-apps/test, @vulpi-apps/plugin-sdk, @vulpi-apps/automation packaged and tested",
+        "Tarball clean-env tests pass on npm, pnpm, Yarn, and Bun"
+      ],
+      "validation_evidence": "vulpi-apps/js (@vulpi-apps/sdk v0.0.0) has 36 passing node tests; other @vulpi-apps/* packages not yet created/published."
+    },
+    {
+      "id": "native-system-tray",
+      "category": "native_reserved",
+      "feature": "System tray icon, menu, tooltip, and background keep-alive on window close",
+      "competitor_support": {
+        "tauri": {
+          "status": "native",
+          "mechanism": "tauri::tray::TrayIconBuilder (tray-icon)"
+        },
+        "electron": {
+          "status": "native",
+          "mechanism": "electron.Tray"
+        },
+        "wails": {
+          "status": "native",
+          "mechanism": "v3 app.SystemTray.New()"
+        },
+        "neutralinojs": {
+          "status": "native",
+          "mechanism": "Neutralino.os.setTray"
+        },
+        "electrobun": {
+          "status": "native",
+          "mechanism": "Tray class (native macOS/Win/Linux)"
+        }
+      },
+      "evidence_source": [
+        "https://github.com/vulpi-apps/vulpi/pull/6",
+        "vulpi/platform/platform.v",
+        "ORIGINAL_REQUEST.md"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows"
+      ],
+      "vulpi_status": "in_pr_draft",
+      "maturity_level": 3,
+      "priority": "P0",
+      "owning_repo": "vulpi",
+      "owner_boundary": "medvednikov_reserved",
+      "acceptance_criteria": [
+        "@medvednikov owns implementation via PR #6 (feat/linux-system-tray); core team enforces non-interference",
+        "Core team only reviews/integrates when @medvednikov marks ready for review"
+      ],
+      "validation_evidence": "Draft PR vulpi-apps/vulpi#6 adds webview.run_with_tray across Linux X11/Wayland, macOS, Windows; pending CI & live GUI smoke."
+    },
+    {
+      "id": "native-menus",
+      "category": "native_reserved",
+      "feature": "Native application menu bar and context popup menus",
+      "competitor_support": {
+        "tauri": {
+          "status": "native",
+          "mechanism": "tauri::menu (muda)"
+        },
+        "electron": {
+          "status": "native",
+          "mechanism": "electron.Menu / Menu.buildFromTemplate"
+        },
+        "wails": {
+          "status": "native",
+          "mechanism": "v3 app.Menu / PopupMenu"
+        },
+        "neutralinojs": {
+          "status": "partial",
+          "mechanism": "Neutralino.window.setMainMenu"
+        },
+        "electrobun": {
+          "status": "native",
+          "mechanism": "ApplicationMenu + ContextMenu"
+        }
+      },
+      "evidence_source": [
+        "https://github.com/vulpi-apps/vulpi/pull/8",
+        "ORIGINAL_REQUEST.md"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows"
+      ],
+      "vulpi_status": "in_pr_draft",
+      "maturity_level": 3,
+      "priority": "P0",
+      "owning_repo": "vulpi",
+      "owner_boundary": "medvednikov_reserved",
+      "acceptance_criteria": [
+        "@medvednikov owns implementation via PR #8 (feat/native-menus-desktop)",
+        "Core team preserves WebView interface compatibility (set_menu, show_context_menu) in any test doubles"
+      ],
+      "validation_evidence": "Draft PR vulpi-apps/vulpi#8 adds MenuItem, set_menu, show_context_menu, menu:action; pending CI & live GUI smoke."
+    },
+    {
+      "id": "native-dialogs",
+      "category": "native_reserved",
+      "feature": "Native OS file open/save and message/confirm/alert dialogs",
+      "competitor_support": {
+        "tauri": {
+          "status": "plugin",
+          "mechanism": "tauri-plugin-dialog"
+        },
+        "electron": {
+          "status": "native",
+          "mechanism": "electron.dialog"
+        },
+        "wails": {
+          "status": "native",
+          "mechanism": "v3 app.Dialog (OpenFile/SaveFile/Info/Error)"
+        },
+        "neutralinojs": {
+          "status": "native",
+          "mechanism": "Neutralino.os.showOpenDialog / showMessageBox"
+        },
+        "electrobun": {
+          "status": "native",
+          "mechanism": "Utils.openFileDialog / showMessageBox"
+        }
+      },
+      "evidence_source": [
+        "vulpi-native-api-ownership.md",
+        "ORIGINAL_REQUEST.md",
+        "https://github.com/tauri-apps/plugins-workspace/tree/v2/plugins/dialog"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows",
+        "android",
+        "ios"
+      ],
+      "vulpi_status": "reserved_external",
+      "maturity_level": 1,
+      "priority": "P1",
+      "owning_repo": "vulpi",
+      "owner_boundary": "medvednikov_reserved",
+      "acceptance_criteria": [
+        "Zero competing native dialog implementations by core team",
+        "Shared capabilities.PermissionSet & ipc.Router remain ready to host dialog.* commands"
+      ],
+      "validation_evidence": "Reserved for @medvednikov; not started in repo."
+    },
+    {
+      "id": "native-clipboard",
+      "category": "native_reserved",
+      "feature": "Native OS clipboard read/write (text, images, HTML)",
+      "competitor_support": {
+        "tauri": {
+          "status": "plugin",
+          "mechanism": "tauri-plugin-clipboard-manager"
+        },
+        "electron": {
+          "status": "native",
+          "mechanism": "electron.clipboard"
+        },
+        "wails": {
+          "status": "native",
+          "mechanism": "v3 app.Clipboard"
+        },
+        "neutralinojs": {
+          "status": "native",
+          "mechanism": "Neutralino.clipboard"
+        },
+        "electrobun": {
+          "status": "native",
+          "mechanism": "Utils.clipboardWriteText / clipboardReadText"
+        }
+      },
+      "evidence_source": [
+        "vulpi-native-api-ownership.md",
+        "vulpi/platform/platform.v",
+        "vulpi/cmd/vulpi/cli.v"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows",
+        "android",
+        "ios"
+      ],
+      "vulpi_status": "reserved_external",
+      "maturity_level": 1,
+      "priority": "P1",
+      "owning_repo": "vulpi",
+      "owner_boundary": "medvednikov_reserved",
+      "acceptance_criteria": [
+        "Zero competing clipboard FFI by core team",
+        "platform.Capability.clipboard enum entry preserved for @medvednikov"
+      ],
+      "validation_evidence": "Capability enum entry exists in platform/platform.v; implementation reserved for @medvednikov."
+    },
+    {
+      "id": "native-notifications",
+      "category": "native_reserved",
+      "feature": "Native OS desktop notifications",
+      "competitor_support": {
+        "tauri": {
+          "status": "plugin",
+          "mechanism": "tauri-plugin-notification"
+        },
+        "electron": {
+          "status": "native",
+          "mechanism": "electron.Notification"
+        },
+        "wails": {
+          "status": "plugin",
+          "mechanism": "v3/pkg/services/notifications"
+        },
+        "neutralinojs": {
+          "status": "native",
+          "mechanism": "Neutralino.os.showNotification"
+        },
+        "electrobun": {
+          "status": "native",
+          "mechanism": "Utils.showNotification"
+        }
+      },
+      "evidence_source": [
+        "vulpi-native-api-ownership.md",
+        "vulpi/platform/platform.v",
+        "vulpi/cmd/vulpi/cli.v"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows",
+        "android",
+        "ios"
+      ],
+      "vulpi_status": "reserved_external",
+      "maturity_level": 1,
+      "priority": "P1",
+      "owning_repo": "vulpi",
+      "owner_boundary": "medvednikov_reserved",
+      "acceptance_criteria": [
+        "Zero competing notification FFI by core team",
+        "platform.Capability.notifications enum entry preserved for @medvednikov"
+      ],
+      "validation_evidence": "Capability enum entry exists in platform/platform.v; implementation reserved for @medvednikov."
+    },
+    {
+      "id": "native-global-shortcuts",
+      "category": "native_reserved",
+      "feature": "System-wide global keyboard shortcuts",
+      "competitor_support": {
+        "tauri": {
+          "status": "plugin",
+          "mechanism": "tauri-plugin-global-shortcut"
+        },
+        "electron": {
+          "status": "native",
+          "mechanism": "electron.globalShortcut"
+        },
+        "wails": {
+          "status": "native",
+          "mechanism": "v3 app.KeyBinding"
+        },
+        "neutralinojs": {
+          "status": "none",
+          "mechanism": "Not built-in (needs extension)"
+        },
+        "electrobun": {
+          "status": "native",
+          "mechanism": "GlobalShortcut API"
+        }
+      },
+      "evidence_source": [
+        "vulpi-native-api-ownership.md",
+        "ORIGINAL_REQUEST.md"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows"
+      ],
+      "vulpi_status": "reserved_external",
+      "maturity_level": 1,
+      "priority": "P2",
+      "owning_repo": "vulpi",
+      "owner_boundary": "medvednikov_reserved",
+      "acceptance_criteria": [
+        "Zero competing global shortcut FFI by core team",
+        "window.__vulpi__.emit event seam available for shortcut trigger events"
+      ],
+      "validation_evidence": "Reserved for @medvednikov; not started in repo."
+    },
+    {
+      "id": "native-shell-sidecars",
+      "category": "native_reserved",
+      "feature": "Subprocess shell execution, URL/file opener, and bundled sidecar binaries",
+      "competitor_support": {
+        "tauri": {
+          "status": "plugin",
+          "mechanism": "tauri-plugin-shell + tauri-plugin-opener + externalBin"
+        },
+        "electron": {
+          "status": "native",
+          "mechanism": "child_process / utilityProcess + shell.openExternal"
+        },
+        "wails": {
+          "status": "native",
+          "mechanism": "Go os/exec + app.Browser.OpenURL"
+        },
+        "neutralinojs": {
+          "status": "native",
+          "mechanism": "Neutralino.os.execCommand / spawnProcess / open"
+        },
+        "electrobun": {
+          "status": "native",
+          "mechanism": "Bun.spawn + Utils.openExternal"
+        }
+      },
+      "evidence_source": [
+        "vulpi-native-api-ownership.md",
+        "vulpi/platform/platform.v",
+        "vulpi/cmd/vulpi/cli.v"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows"
+      ],
+      "vulpi_status": "reserved_external",
+      "maturity_level": 1,
+      "priority": "P1",
+      "owning_repo": "vulpi",
+      "owner_boundary": "medvednikov_reserved",
+      "acceptance_criteria": [
+        "Zero competing shell/sidecar IPC plugins by core team",
+        "platform.Capability.shell enum entry preserved for @medvednikov"
+      ],
+      "validation_evidence": "Capability enum entry exists in platform/platform.v; implementation reserved for @medvednikov."
+    },
+    {
+      "id": "native-sql-sqlite",
+      "category": "native_reserved",
+      "feature": "Native SQL / SQLite database plugin",
+      "competitor_support": {
+        "tauri": {
+          "status": "plugin",
+          "mechanism": "tauri-plugin-sql (SQLite/MySQL/Postgres)"
+        },
+        "electron": {
+          "status": "third_party",
+          "mechanism": "better-sqlite3 / node:sqlite"
+        },
+        "wails": {
+          "status": "plugin",
+          "mechanism": "v3/pkg/services/sqlite"
+        },
+        "neutralinojs": {
+          "status": "third_party",
+          "mechanism": "SQLite extension daemon"
+        },
+        "electrobun": {
+          "status": "native",
+          "mechanism": "bun:sqlite built into Bun runtime"
+        }
+      },
+      "evidence_source": [
+        "vulpi-native-api-ownership.md",
+        "ORIGINAL_REQUEST.md"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows",
+        "android",
+        "ios"
+      ],
+      "vulpi_status": "reserved_external",
+      "maturity_level": 1,
+      "priority": "P1",
+      "owning_repo": "vulpi",
+      "owner_boundary": "medvednikov_reserved",
+      "acceptance_criteria": [
+        "Zero competing SQL/SQLite plugin by core team",
+        "Core examples use plugins/storage (KV) rather than adding SQLite"
+      ],
+      "validation_evidence": "Reserved for @medvednikov; not started in repo."
+    },
+    {
+      "id": "native-secure-storage",
+      "category": "native_reserved",
+      "feature": "OS keychain / credential manager / encrypted secret storage",
+      "competitor_support": {
+        "tauri": {
+          "status": "plugin",
+          "mechanism": "tauri-plugin-stronghold + community keyring"
+        },
+        "electron": {
+          "status": "native",
+          "mechanism": "electron.safeStorage"
+        },
+        "wails": {
+          "status": "third_party",
+          "mechanism": "Go keyring libraries"
+        },
+        "neutralinojs": {
+          "status": "none",
+          "mechanism": "Plain storage only (no OS keychain)"
+        },
+        "electrobun": {
+          "status": "partial",
+          "mechanism": "Preload encryption primitives"
+        }
+      },
+      "evidence_source": [
+        "vulpi-native-api-ownership.md",
+        "ORIGINAL_REQUEST.md"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows",
+        "android",
+        "ios"
+      ],
+      "vulpi_status": "reserved_external",
+      "maturity_level": 1,
+      "priority": "P1",
+      "owning_repo": "vulpi",
+      "owner_boundary": "medvednikov_reserved",
+      "acceptance_criteria": [
+        "Zero competing keychain/secure-storage module by core team",
+        "Core plugins/storage stays explicitly documented as unencrypted file-backed KV"
+      ],
+      "validation_evidence": "Reserved for @medvednikov; not started in repo."
+    },
+    {
+      "id": "native-deep-links",
+      "category": "native_reserved",
+      "feature": "Custom URI scheme deep-link registration and event delivery",
+      "competitor_support": {
+        "tauri": {
+          "status": "plugin",
+          "mechanism": "tauri-plugin-deep-link"
+        },
+        "electron": {
+          "status": "native",
+          "mechanism": "app.setAsDefaultProtocolClient + open-url"
+        },
+        "wails": {
+          "status": "native",
+          "mechanism": "v3 Mac/Windows/Linux URL scheme handling"
+        },
+        "neutralinojs": {
+          "status": "none",
+          "mechanism": "Not built-in"
+        },
+        "electrobun": {
+          "status": "native",
+          "mechanism": "open-url event + URL scheme config"
+        }
+      },
+      "evidence_source": [
+        "vulpi-native-api-ownership.md",
+        "ORIGINAL_REQUEST.md"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows",
+        "android",
+        "ios"
+      ],
+      "vulpi_status": "reserved_external",
+      "maturity_level": 1,
+      "priority": "P2",
+      "owning_repo": "vulpi",
+      "owner_boundary": "medvednikov_reserved",
+      "acceptance_criteria": [
+        "Zero competing deep-link runtime handler by core team",
+        "Bundler desktop/plist schemas remain open for @medvednikov to extend with URL schemes"
+      ],
+      "validation_evidence": "Reserved for @medvednikov; not started in repo."
+    },
+    {
+      "id": "native-autostart",
+      "category": "native_reserved",
+      "feature": "OS login/boot autostart registration",
+      "competitor_support": {
+        "tauri": {
+          "status": "plugin",
+          "mechanism": "tauri-plugin-autostart"
+        },
+        "electron": {
+          "status": "native",
+          "mechanism": "app.setLoginItemSettings"
+        },
+        "wails": {
+          "status": "native",
+          "mechanism": "v3 autostart (XDG/SMAppService/Win32)"
+        },
+        "neutralinojs": {
+          "status": "none",
+          "mechanism": "Not built-in"
+        },
+        "electrobun": {
+          "status": "none",
+          "mechanism": "Not built-in"
+        }
+      },
+      "evidence_source": [
+        "vulpi-native-api-ownership.md",
+        "ORIGINAL_REQUEST.md"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows"
+      ],
+      "vulpi_status": "reserved_external",
+      "maturity_level": 1,
+      "priority": "P2",
+      "owning_repo": "vulpi",
+      "owner_boundary": "medvednikov_reserved",
+      "acceptance_criteria": [
+        "Zero competing autostart implementation by core team"
+      ],
+      "validation_evidence": "Reserved for @medvednikov; not started in repo."
+    },
+    {
+      "id": "native-single-instance",
+      "category": "native_reserved",
+      "feature": "Single-instance process lock and second-instance CLI arg forwarding",
+      "competitor_support": {
+        "tauri": {
+          "status": "plugin",
+          "mechanism": "tauri-plugin-single-instance"
+        },
+        "electron": {
+          "status": "native",
+          "mechanism": "app.requestSingleInstanceLock + second-instance"
+        },
+        "wails": {
+          "status": "native",
+          "mechanism": "v3 SingleInstanceOptions"
+        },
+        "neutralinojs": {
+          "status": "partial",
+          "mechanism": "singlePageServe / port lock"
+        },
+        "electrobun": {
+          "status": "partial",
+          "mechanism": "Managed via launcher/lifecycle"
+        }
+      },
+      "evidence_source": [
+        "vulpi-native-api-ownership.md",
+        "ORIGINAL_REQUEST.md"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows"
+      ],
+      "vulpi_status": "reserved_external",
+      "maturity_level": 1,
+      "priority": "P1",
+      "owning_repo": "vulpi",
+      "owner_boundary": "medvednikov_reserved",
+      "acceptance_criteria": [
+        "Zero competing single-instance lock implementation by core team"
+      ],
+      "validation_evidence": "Reserved for @medvednikov; not started in repo."
+    },
+    {
+      "id": "native-window-state",
+      "category": "native_reserved",
+      "feature": "Native window geometry, monitor position, and state persistence/restoration",
+      "competitor_support": {
+        "tauri": {
+          "status": "plugin",
+          "mechanism": "tauri-plugin-window-state"
+        },
+        "electron": {
+          "status": "third_party",
+          "mechanism": "electron-window-state"
+        },
+        "wails": {
+          "status": "native",
+          "mechanism": "v3 Window Position/Size/ScreenManager"
+        },
+        "neutralinojs": {
+          "status": "partial",
+          "mechanism": "Neutralino.window.getPosition/setSize"
+        },
+        "electrobun": {
+          "status": "native",
+          "mechanism": "BrowserWindow frame + window-visibility"
+        }
+      },
+      "evidence_source": [
+        "vulpi-native-api-ownership.md",
+        "vulpi/window/window.v"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows"
+      ],
+      "vulpi_status": "reserved_external",
+      "maturity_level": 1,
+      "priority": "P2",
+      "owning_repo": "vulpi",
+      "owner_boundary": "medvednikov_reserved",
+      "acceptance_criteria": [
+        "Zero competing native window-state persistence plugin by core team",
+        "vulpi.window remains pure state logic without disk persistence"
+      ],
+      "validation_evidence": "Reserved for @medvednikov; vulpi/window/window.v is pure in-memory logic."
+    },
+    {
+      "id": "native-drag-and-drop",
+      "category": "native_reserved",
+      "feature": "Native OS drag-and-drop file/payload integration and draggable regions",
+      "competitor_support": {
+        "tauri": {
+          "status": "native",
+          "mechanism": "DragDropEvent on WebviewWindow + data-tauri-drag-region"
+        },
+        "electron": {
+          "status": "native",
+          "mechanism": "webUtils.getPathForFile + -webkit-app-region: drag"
+        },
+        "wails": {
+          "status": "native",
+          "mechanism": "EnableFileDrop + --wails-draggable"
+        },
+        "neutralinojs": {
+          "status": "partial",
+          "mechanism": "setDraggableRegion"
+        },
+        "electrobun": {
+          "status": "native",
+          "mechanism": "dragRegions.ts + externalDropFocus.ts"
+        }
+      },
+      "evidence_source": [
+        "vulpi-native-api-ownership.md",
+        "ORIGINAL_REQUEST.md"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows"
+      ],
+      "vulpi_status": "reserved_external",
+      "maturity_level": 1,
+      "priority": "P2",
+      "owning_repo": "vulpi",
+      "owner_boundary": "medvednikov_reserved",
+      "acceptance_criteria": [
+        "Zero competing OS drag-and-drop / drag-region FFI by core team"
+      ],
+      "validation_evidence": "Reserved for @medvednikov; not started in repo."
+    },
+    {
+      "id": "cli-native-tooling",
+      "category": "cli_dx_scaffolding",
+      "feature": "Canonical native V CLI (doctor, info, capabilities, build, dev, check, bundle, inspect, completion)",
+      "competitor_support": {
+        "tauri": {
+          "status": "native",
+          "mechanism": "tauri-cli (Rust) wrapped as @tauri-apps/cli"
+        },
+        "electron": {
+          "status": "native",
+          "mechanism": "electron-forge CLI (Node.js)"
+        },
+        "wails": {
+          "status": "native",
+          "mechanism": "wails3 CLI (Go)"
+        },
+        "neutralinojs": {
+          "status": "native",
+          "mechanism": "neu CLI (Node.js)"
+        },
+        "electrobun": {
+          "status": "native",
+          "mechanism": "electrobun / Hutch CLI (Bun + Zig)"
+        }
+      },
+      "evidence_source": [
+        "vulpi/cmd/vulpi/cli.v",
+        "vulpi/cmd/vulpi/inspect.v",
+        "vulpi/cmd/vulpi/completion.v",
+        "vulpi/STATUS.md"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows"
+      ],
+      "vulpi_status": "implemented",
+      "maturity_level": 4,
+      "priority": "P0",
+      "owning_repo": "vulpi",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "Single canonical CLI written in V (no second JS/TS CLI implementation)",
+        "All subcommands deterministic with --json support and cross-platform builds on Linux/macOS/Windows"
+      ],
+      "validation_evidence": "vulpi/cmd/vulpi/cli_test.v passes at level 4; Linux CLI tarballs released up to v0.13.0."
+    },
+    {
+      "id": "cli-npm-optionaldeps-wrapper",
+      "category": "cli_dx_scaffolding",
+      "feature": "@vulpi-apps/cli npm binary wrapper using platform optionalDependencies (zero postinstall)",
+      "competitor_support": {
+        "tauri": {
+          "status": "native",
+          "mechanism": "@tauri-apps/cli + @tauri-apps/cli-<target> optionalDependencies"
+        },
+        "electron": {
+          "status": "partial",
+          "mechanism": "electron package uses postinstall download script"
+        },
+        "wails": {
+          "status": "none",
+          "mechanism": "Go install / release binaries (v3 adds npm preview)"
+        },
+        "neutralinojs": {
+          "status": "partial",
+          "mechanism": "Pure JS CLI downloads binary via neu update"
+        },
+        "electrobun": {
+          "status": "native",
+          "mechanism": "electrobun npm package + platform tarballs"
+        }
+      },
+      "evidence_source": [
+        "ORIGINAL_REQUEST.md",
+        "https://github.com/tauri-apps/tauri/tree/dev/crates/tauri-cli"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows"
+      ],
+      "vulpi_status": "planned",
+      "maturity_level": 1,
+      "priority": "P0",
+      "owning_repo": "js",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "@vulpi-apps/cli resolves @vulpi-apps/cli-{linux,darwin,win32}-{x64,arm64} (+ musl) with zero postinstall scripts",
+        "Works with --ignore-scripts across npm, pnpm, Yarn, and Bun; forwards signals/stdin/stdout/stderr/exit code"
+      ],
+      "validation_evidence": "Not yet implemented; required by R4."
+    },
+    {
+      "id": "dx-hot-reload-dev-server",
+      "category": "cli_dx_scaffolding",
+      "feature": "Integrated dev loop (Vite/frontend dev-server HMR + V backend watch/rebuild + @vulpi-apps/vite-plugin)",
+      "competitor_support": {
+        "tauri": {
+          "status": "native",
+          "mechanism": "beforeDevCommand + devUrl + HMR"
+        },
+        "electron": {
+          "status": "native",
+          "mechanism": "electron-forge Vite plugin + HMR"
+        },
+        "wails": {
+          "status": "native",
+          "mechanism": "wails3 dev with Vite HMR + Go watcher"
+        },
+        "neutralinojs": {
+          "status": "native",
+          "mechanism": "neu run --frontend-lib-dev"
+        },
+        "electrobun": {
+          "status": "native",
+          "mechanism": "electrobun dev + Vite HMR + console forwarding"
+        }
+      },
+      "evidence_source": [
+        "vulpi/cmd/vulpi/project.v",
+        "ORIGINAL_REQUEST.md"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows",
+        "web"
+      ],
+      "vulpi_status": "partial",
+      "maturity_level": 3,
+      "priority": "P0",
+      "owning_repo": "vulpi",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "vulpi dev coordinates frontend dev server URL + live V binary rebuild without manual restart",
+        "@vulpi-apps/vite-plugin injects mock/dev bridge metadata seamlessly"
+      ],
+      "validation_evidence": "vulpi dev currently runs one-shot build + exec without file watching or frontend HMR coordination."
+    },
+    {
+      "id": "dx-scaffolding-cna-cva",
+      "category": "cli_dx_scaffolding",
+      "feature": "Project scaffolding via Create-Node-App and Create-Vlang-App (no standalone create-vulpi-app)",
+      "competitor_support": {
+        "tauri": {
+          "status": "native",
+          "mechanism": "create-tauri-app (18 frontend templates)"
+        },
+        "electron": {
+          "status": "native",
+          "mechanism": "create-electron-app (Forge)"
+        },
+        "wails": {
+          "status": "native",
+          "mechanism": "wails3 init -t <react|vue|svelte|lit|vanilla>"
+        },
+        "neutralinojs": {
+          "status": "native",
+          "mechanism": "neu create"
+        },
+        "electrobun": {
+          "status": "native",
+          "mechanism": "bunx electrobun init"
+        }
+      },
+      "evidence_source": [
+        "ORIGINAL_REQUEST.md",
+        "vulpi/STATUS.md",
+        "https://github.com/Create-Vlang-App/cva-templates/tree/main/templates/vulpi"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows"
+      ],
+      "vulpi_status": "partial",
+      "maturity_level": 5,
+      "priority": "P0",
+      "owning_repo": "Create-Node-App",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "Create-Vlang-App vulpi template updated to current vulpi release + real frontend/IPC flow",
+        "Create-Node-App supports Vulpi target with composable frontend templates/addons passing E2E dev/build/bundle CI"
+      ],
+      "validation_evidence": "cva-templates vulpi template at L5 (pins v0.8.0); Create-Node-App integration not yet started."
+    },
+    {
+      "id": "dx-test-automation-webdriver",
+      "category": "cli_dx_scaffolding",
+      "feature": "Automated GUI / bridge E2E test runner (@vulpi-apps/test & @vulpi-apps/automation)",
+      "competitor_support": {
+        "tauri": {
+          "status": "native",
+          "mechanism": "tauri-driver (WebDriver for WebKitGTK/Edge)"
+        },
+        "electron": {
+          "status": "native",
+          "mechanism": "Playwright _electron + WebdriverIO"
+        },
+        "wails": {
+          "status": "partial",
+          "mechanism": "Playwright against dev URL / server mode"
+        },
+        "neutralinojs": {
+          "status": "partial",
+          "mechanism": "neu test / external Playwright"
+        },
+        "electrobun": {
+          "status": "native",
+          "mechanism": "linux-webkit-automation + test-apps harness"
+        }
+      },
+      "evidence_source": [
+        "ORIGINAL_REQUEST.md",
+        "https://github.com/tauri-apps/tauri/tree/dev/crates/tauri-driver"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows",
+        "web"
+      ],
+      "vulpi_status": "planned",
+      "maturity_level": 1,
+      "priority": "P1",
+      "owning_repo": "js",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "@vulpi-apps/test provides deterministic bridge/capability fixture harness",
+        "@vulpi-apps/automation drives headless/Xvfb or native webview E2E tests in CI"
+      ],
+      "validation_evidence": "Manual bridge-probe JSON file dump exists; no @vulpi-apps/test or @vulpi-apps/automation package yet."
+    },
+    {
+      "id": "bundler-linux-packages",
+      "category": "packaging_signing",
+      "feature": "Linux desktop packaging (.desktop bundle, .deb via dpkg-deb, AppImage / .rpm)",
+      "competitor_support": {
+        "tauri": {
+          "status": "native",
+          "mechanism": ".deb, .rpm, AppImage"
+        },
+        "electron": {
+          "status": "native",
+          "mechanism": "Forge/Builder: .deb, .rpm, AppImage, Snap, Flatpak"
+        },
+        "wails": {
+          "status": "native",
+          "mechanism": "v3 nfpm (.deb/.rpm/Arch) + AppImage"
+        },
+        "neutralinojs": {
+          "status": "partial",
+          "mechanism": "Portable binary + resources.neu only"
+        },
+        "electrobun": {
+          "status": "native",
+          "mechanism": "zstd self-extracting installer + AppImage/tar"
+        }
+      },
+      "evidence_source": [
+        "vulpi/bundler/bundler.v",
+        "vulpi/STATUS.md"
+      ],
+      "platform_applicability": [
+        "linux"
+      ],
+      "vulpi_status": "partial",
+      "maturity_level": 4,
+      "priority": "P0",
+      "owning_repo": "vulpi",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "dpkg -i / launch / dpkg -r verified in Linux CI for generated .deb",
+        "AppImage (and optional .rpm) bundle formats planned and tested"
+      ],
+      "validation_evidence": "STATUS.md L4: build_deb_package builds real .deb verified with dpkg-deb --info/--contents; install/launch/uninstall unverified."
+    },
+    {
+      "id": "bundler-macos-app-dmg",
+      "category": "packaging_signing",
+      "feature": "macOS .app bundle, .dmg disk image, codesign, and notarization hooks",
+      "competitor_support": {
+        "tauri": {
+          "status": "native",
+          "mechanism": ".app + .dmg + codesign + notarytool"
+        },
+        "electron": {
+          "status": "native",
+          "mechanism": "@electron/osx-sign + @electron/notarize + DMG"
+        },
+        "wails": {
+          "status": "native",
+          "mechanism": ".app + codesign + DMG"
+        },
+        "neutralinojs": {
+          "status": "partial",
+          "mechanism": "Basic .app bundle script"
+        },
+        "electrobun": {
+          "status": "native",
+          "mechanism": ".app + .dmg + codesign + notarization"
+        }
+      },
+      "evidence_source": [
+        "vulpi/bundler/bundler.v",
+        "vulpi/STATUS.md"
+      ],
+      "platform_applicability": [
+        "macos"
+      ],
+      "vulpi_status": "partial",
+      "maturity_level": 4,
+      "priority": "P1",
+      "owning_repo": "vulpi",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "macOS CI verifies .app bundle layout, Info.plist, and launch",
+        "DMG creation and optional codesign/notarytool hooks execute when signing certs are supplied"
+      ],
+      "validation_evidence": "vulpi/bundler produces macOS .app plan + Info.plist + materializer at L4; not yet verified on macos-15 CI."
+    },
+    {
+      "id": "bundler-windows-installers",
+      "category": "packaging_signing",
+      "feature": "Windows bundle materializer (WebView2Loader.dll), NSIS/MSI installers, and Authenticode hooks",
+      "competitor_support": {
+        "tauri": {
+          "status": "native",
+          "mechanism": "NSIS (.exe) + WiX (.msi) + WebView2 bootstrapper"
+        },
+        "electron": {
+          "status": "native",
+          "mechanism": "NSIS + Squirrel.Windows + MSI + Authenticode"
+        },
+        "wails": {
+          "status": "native",
+          "mechanism": "NSIS + MSIX + WebView2 bootstrapper"
+        },
+        "neutralinojs": {
+          "status": "partial",
+          "mechanism": "Portable .exe + resources.neu"
+        },
+        "electrobun": {
+          "status": "native",
+          "mechanism": "Native Windows self-extracting installer + progress UI"
+        }
+      },
+      "evidence_source": [
+        "vulpi/bundler/bundler.v",
+        "vulpi/STATUS.md"
+      ],
+      "platform_applicability": [
+        "windows"
+      ],
+      "vulpi_status": "partial",
+      "maturity_level": 4,
+      "priority": "P1",
+      "owning_repo": "vulpi",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "Windows CI verifies materialized bundle with WebView2Loader.dll launches cleanly",
+        "NSIS/MSI installer staging and optional signtool hooks supported"
+      ],
+      "validation_evidence": "vulpi/bundler materializes Windows bundle plan + WebView2Loader.dll copy at L4; installer generation not started."
+    },
+    {
+      "id": "updater-signed-delta",
+      "category": "updater",
+      "feature": "Signed auto-updater (Ed25519 manifest verification, HTTPS fetch, binary apply/delta)",
+      "competitor_support": {
+        "tauri": {
+          "status": "plugin",
+          "mechanism": "tauri-plugin-updater (minisign signed JSON)"
+        },
+        "electron": {
+          "status": "third_party",
+          "mechanism": "electron-updater (blockmap differential + OS code sign)"
+        },
+        "wails": {
+          "status": "native",
+          "mechanism": "v3/pkg/updater"
+        },
+        "neutralinojs": {
+          "status": "partial",
+          "mechanism": "Neutralino.updater (unsigned manifest JSON)"
+        },
+        "electrobun": {
+          "status": "native",
+          "mechanism": "Zig bsdiff binary delta updater (updater.zig)"
+        }
+      },
+      "evidence_source": [
+        "vulpi/updater/updater.v",
+        "vulpi/docs/adr/0008-signed-updater.md",
+        "vulpi/STATUS.md"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows"
+      ],
+      "vulpi_status": "partial",
+      "maturity_level": 4,
+      "priority": "P0",
+      "owning_repo": "vulpi",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "Fail-closed Ed25519 signature, channel binding, and anti-rollback verified (done L4)",
+        "Add live HTTPS manifest/artifact download, SHA-256 verification, atomic binary replace/relaunch, and delta/bsdiff option"
+      ],
+      "validation_evidence": "updater_test.v passes RFC 8032 vectors + tamper/downgrade rejection at L4; live HTTPS fetch, binary apply, and signing custody external."
+    },
+    {
+      "id": "ci-release-action-sbom-oidc",
+      "category": "packaging_signing",
+      "feature": "Cross-platform CI release automation, CycloneDX/SPDX SBOMs, and npm OIDC provenance",
+      "competitor_support": {
+        "tauri": {
+          "status": "native",
+          "mechanism": "tauri-apps/tauri-action (cross-OS build + updater JSON)"
+        },
+        "electron": {
+          "status": "native",
+          "mechanism": "Forge publishers / electron-builder CI publish"
+        },
+        "wails": {
+          "status": "partial",
+          "mechanism": "Community GitHub Actions + goreleaser"
+        },
+        "neutralinojs": {
+          "status": "partial",
+          "mechanism": "GitHub Actions release matrix"
+        },
+        "electrobun": {
+          "status": "native",
+          "mechanism": "GitHub Actions + managed deploys"
+        }
+      },
+      "evidence_source": [
+        "ORIGINAL_REQUEST.md",
+        "https://github.com/tauri-apps/tauri-action/blob/dev/action.yml"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows"
+      ],
+      "vulpi_status": "partial",
+      "maturity_level": 3,
+      "priority": "P0",
+      "owning_repo": "vulpi",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "Multi-OS release workflow builds Linux/macOS/Windows CLI & runtime tarballs with SHA-256 + SBOMs",
+        "npm publish workflow uses OIDC --provenance (or reports exact org/trusted-publisher blocker)"
+      ],
+      "validation_evidence": "Linux CLI tarballs v0.1.0-v0.13.0 released; macOS/Windows releases, SBOMs, and npm OIDC pending."
+    },
+    {
+      "id": "conformance-cross-repo-gates",
+      "category": "conformance_benchmarks",
+      "feature": "Cross-repository conformance suite, competitive matrix schema check, and ownership boundary gate",
+      "competitor_support": {
+        "tauri": {
+          "status": "native",
+          "mechanism": "tauri-apps workspace integration CI"
+        },
+        "electron": {
+          "status": "native",
+          "mechanism": "Chromium/Electron CI conformance checks"
+        },
+        "wails": {
+          "status": "native",
+          "mechanism": "v3 CI matrix + test suite"
+        },
+        "neutralinojs": {
+          "status": "partial",
+          "mechanism": "core + client API parity tests"
+        },
+        "electrobun": {
+          "status": "native",
+          "mechanism": "shared/*-contract.test.ts suite"
+        }
+      },
+      "evidence_source": [
+        "conformance/check.py",
+        "vulpi/AGENTS.md",
+        "ORIGINAL_REQUEST.md"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows"
+      ],
+      "vulpi_status": "partial",
+      "maturity_level": 4,
+      "priority": "P0",
+      "owning_repo": "conformance",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "conformance/check.py validates competitive-matrix.json against competitive-matrix.schema.json",
+        "Enforces Vlang Science standards (exact pins, missing_public_docs=0, v fmt) and @medvednikov boundary checks"
+      ],
+      "validation_evidence": "conformance/check.py checks repo files and v0.13.0 release tag alignment; schema/standards checks not yet wired."
+    },
+    {
+      "id": "benchmarks-reproducible-harness",
+      "category": "conformance_benchmarks",
+      "feature": "Reproducible benchmark suite (startup, binary size, process-tree PSS, end-to-end IPC RTT)",
+      "competitor_support": {
+        "tauri": {
+          "status": "partial",
+          "mechanism": "tauri/bench (startup, binary size, memory)"
+        },
+        "electron": {
+          "status": "partial",
+          "mechanism": "Chromium tracing / external benchmarks"
+        },
+        "wails": {
+          "status": "partial",
+          "mechanism": "Community benchmarks"
+        },
+        "neutralinojs": {
+          "status": "none",
+          "mechanism": "No continuous benchmark harness"
+        },
+        "electrobun": {
+          "status": "partial",
+          "mechanism": "Internal insights / test-apps"
+        }
+      },
+      "evidence_source": [
+        "benchmarks/README.md",
+        "benchmarks/bench.py",
+        "benchmarks/ipc-bench/main.v"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows"
+      ],
+      "vulpi_status": "partial",
+      "maturity_level": 4,
+      "priority": "P1",
+      "owning_repo": "benchmarks",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "Merge feat/ipc-bench cleanly into benchmarks/main",
+        "Add process-tree PSS (/proc/<pid>/smaps_rollup) + live webview IPC RTT + same-host equivalent-app comparisons"
+      ],
+      "validation_evidence": "bench.py and ipc-bench (on feat/ipc-bench) verified at L4; process-tree PSS and GUI RTT not yet implemented."
+    }
+  ]
+}

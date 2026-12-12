@@ -1,0 +1,341 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/vulpi-apps/conformance/blob/main/competitive-matrix.schema.json",
+  "title": "Vulpi Competitive Feature Matrix",
+  "description": "Machine-readable competitive intelligence and engineering backlog schema for the Vulpi ecosystem.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "generated_at",
+    "maturity_scale",
+    "competitor_baselines",
+    "features"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "maturity_scale": {
+      "type": "object",
+      "description": "Canonical 1-10 maturity scale matching vulpi/STATUS.md.",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "required": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10"
+      ]
+    },
+    "competitor_baselines": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tauri",
+        "electron",
+        "wails",
+        "neutralinojs",
+        "electrobun"
+      ],
+      "properties": {
+        "tauri": {
+          "$ref": "#/$defs/competitor_baseline"
+        },
+        "electron": {
+          "$ref": "#/$defs/competitor_baseline"
+        },
+        "wails": {
+          "$ref": "#/$defs/competitor_baseline"
+        },
+        "neutralinojs": {
+          "$ref": "#/$defs/competitor_baseline"
+        },
+        "electrobun": {
+          "$ref": "#/$defs/competitor_baseline"
+        }
+      }
+    },
+    "related_reference_platforms": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/reference_platform"
+      }
+    },
+    "features": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/feature_entry"
+      }
+    }
+  },
+  "$defs": {
+    "competitor_baseline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repo",
+        "version",
+        "commit",
+        "license",
+        "core_language"
+      ],
+      "properties": {
+        "repo": {
+          "type": "string",
+          "minLength": 1
+        },
+        "related_repos": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "commit": {
+          "type": "string",
+          "minLength": 7
+        },
+        "license": {
+          "type": "string",
+          "minLength": 1
+        },
+        "core_language": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "reference_platform": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "repo",
+        "version",
+        "commit",
+        "license",
+        "relevance"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "repo": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string"
+        },
+        "license": {
+          "type": "string"
+        },
+        "relevance": {
+          "type": "string"
+        }
+      }
+    },
+    "competitor_support_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "mechanism"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "native",
+            "plugin",
+            "partial",
+            "experimental",
+            "third_party",
+            "none"
+          ]
+        },
+        "mechanism": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ref": {
+          "type": "string"
+        }
+      }
+    },
+    "feature_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "category",
+        "feature",
+        "competitor_support",
+        "evidence_source",
+        "platform_applicability",
+        "vulpi_status",
+        "maturity_level",
+        "priority",
+        "owning_repo",
+        "owner_boundary",
+        "acceptance_criteria",
+        "validation_evidence"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "runtime_lifecycle",
+            "rendering_webview",
+            "ipc_bindings",
+            "security_capabilities",
+            "plugins_core",
+            "native_reserved",
+            "cli_dx_scaffolding",
+            "packaging_signing",
+            "updater",
+            "conformance_benchmarks"
+          ]
+        },
+        "feature": {
+          "type": "string",
+          "minLength": 3
+        },
+        "competitor_support": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "tauri",
+            "electron",
+            "wails",
+            "neutralinojs",
+            "electrobun"
+          ],
+          "properties": {
+            "tauri": {
+              "$ref": "#/$defs/competitor_support_item"
+            },
+            "electron": {
+              "$ref": "#/$defs/competitor_support_item"
+            },
+            "wails": {
+              "$ref": "#/$defs/competitor_support_item"
+            },
+            "neutralinojs": {
+              "$ref": "#/$defs/competitor_support_item"
+            },
+            "electrobun": {
+              "$ref": "#/$defs/competitor_support_item"
+            }
+          }
+        },
+        "evidence_source": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "platform_applicability": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "linux",
+              "macos",
+              "windows",
+              "android",
+              "ios",
+              "web"
+            ]
+          }
+        },
+        "vulpi_status": {
+          "type": "string",
+          "enum": [
+            "implemented",
+            "partial",
+            "in_pr_draft",
+            "designed",
+            "planned",
+            "reserved_external",
+            "out_of_scope"
+          ]
+        },
+        "maturity_level": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "priority": {
+          "type": "string",
+          "enum": [
+            "P0",
+            "P1",
+            "P2",
+            "P3"
+          ]
+        },
+        "owning_repo": {
+          "type": "string",
+          "enum": [
+            "vulpi",
+            "js",
+            "examples",
+            "benchmarks",
+            "conformance",
+            "website",
+            ".github",
+            "Create-Vlang-App",
+            "Create-Node-App"
+          ]
+        },
+        "owner_boundary": {
+          "type": "string",
+          "enum": [
+            "core_team",
+            "medvednikov_reserved"
+          ]
+        },
+        "acceptance_criteria": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 5
+          }
+        },
+        "validation_evidence": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

@@ -1,12 +1,35 @@
 name: CI
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 on:
-  push: { branches: [main] }
-  schedule: [{ cron: "17 5 * * 1" }]
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "17 5 * * 1"
+
 jobs:
   check:
+    name: Conformance & Matrix Gates
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - run: python3 check.py
+      - name: Checkout conformance
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Run conformance unit tests
+        run: python3 -m unittest discover -v
+
+      - name: Run matrix & ecosystem conformance check
+        run: python3 check.py
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
