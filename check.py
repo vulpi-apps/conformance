@@ -21,6 +21,35 @@ def get(path):
     with urllib.request.urlopen(req, timeout=30) as r:
         return json.load(r)
 
+def get_text(repo, path):
+    import base64
+
+    data = get(f"/repos/{ORG}/{repo}/contents/{path}")
+    return base64.b64decode(data["content"]).decode("utf-8", "replace")
+
+
+def check_release_consistency(failures):
+    """Latest release tag, CLI version string, and website link must agree."""
+    import re
+
+    releases = get(f"/repos/{ORG}/vulpi/releases?per_page=1")
+    if not releases:
+        failures.append("vulpi: no releases found")
+        return
+    tag = releases[0]["tag_name"]  # e.g. v0.6.0
+    cli = get_text("vulpi", "cmd/vulpi/cli.v")
+    m = re.search(r"'version: ([0-9]+\.[0-9]+\.[0-9]+)\\n'", cli)
+    if not m:
+        failures.append("vulpi: CLI version string not found in cmd/vulpi/cli.v")
+    elif f"v{m.group(1)}" != tag:
+        failures.append(f"vulpi: CLI version {m.group(1)} != latest release {tag}")
+    site = get_text("website", "index.html")
+    if f"releases/tag/{tag}" not in site:
+        failures.append(f"website: index.html does not link latest release {tag}")
+    elif f">{tag}</a>" not in site:
+        failures.append(f"website: release link text is not {tag}")
+
+
 def main():
     failures = []
     repos = {r["name"] for r in get(f"/orgs/{ORG}/repos?per_page=100")}
@@ -33,6 +62,11 @@ def main():
                 get(f"/repos/{ORG}/{name}/contents/{f}")
             except Exception:
                 failures.append(f"{name}: missing {f}")
+    if {"vulpi", "website"} <= repos:
+        try:
+            check_release_consistency(failures)
+        except Exception as e:
+            failures.append(f"release consistency check errored: {e}")
     print(json.dumps({"org": ORG, "checked": list(EXPECTED), "failures": failures}, indent=2))
     return 1 if failures else 0
 
