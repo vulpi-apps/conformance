@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-12-12T06:35:00Z",
+  "generated_at": "2026-12-13T02:20:00Z",
   "maturity_scale": {
     "1": "Not started",
     "2": "Designed",
@@ -156,7 +156,7 @@
         "windows"
       ],
       "vulpi_status": "implemented",
-      "maturity_level": 4,
+      "maturity_level": 6,
       "priority": "P0",
       "owning_repo": "vulpi",
       "owner_boundary": "core_team",
@@ -164,7 +164,7 @@
         "Zero Rust/Go/Electron/Bun dependencies in vulpi core modules",
         "Pure V runtime + thin platform C/ObjC/C++ webview shims compile and pass bin/test"
       ],
-      "validation_evidence": "vulpi/runtime/runtime_test.v and vulpi/bin/test pass on Linux, plus cross-platform compile CI."
+      "validation_evidence": "vulpi v0.15.0 passes bin/test on Linux/macOS/Windows CI, multi-OS CLI releases (v0.14.0-v0.15.0), and live DISPLAY/Wayland smokes (incl. PR #30 boehm_fork_linux.h fix)."
     },
     {
       "id": "runtime-app-lifecycle",
@@ -194,7 +194,8 @@
       },
       "evidence_source": [
         "vulpi/runtime/runtime.v",
-        "https://github.com/wailsapp/wails/tree/master/v3/pkg/application"
+        "vulpi/runtime/webview_backend.v",
+        "vulpi/webview/boehm_fork_linux.h"
       ],
       "platform_applicability": [
         "linux",
@@ -203,8 +204,8 @@
         "android",
         "ios"
       ],
-      "vulpi_status": "partial",
-      "maturity_level": 4,
+      "vulpi_status": "implemented",
+      "maturity_level": 6,
       "priority": "P0",
       "owning_repo": "vulpi",
       "owner_boundary": "core_team",
@@ -212,7 +213,7 @@
         "runtime.App drives real WebView backends as runtime.Backend (not only MockBackend)",
         "Shutdown retryable from .shutting_down to .stopped without leaks"
       ],
-      "validation_evidence": "vulpi/runtime/runtime_test.v passes at level 4 with MockBackend; live WebView integration in runtime pending."
+      "validation_evidence": "runtime.WebviewBackend + WindowHost adapters drive native WebKitGTK/WKWebView/WebView2 windows and refcounted shutdown; verified via examples/minimal and desktop-notes-studio live smokes."
     },
     {
       "id": "runtime-headless-server-mode",
@@ -289,16 +290,17 @@
       },
       "evidence_source": [
         "vulpi/window/window.v",
-        "vulpi/capabilities/capabilities.v",
-        "examples/multi-window/main.v"
+        "vulpi/webview/window_manager.v",
+        "vulpi/plugins/adapters/window_host.v",
+        "js/packages/window/src/index.ts"
       ],
       "platform_applicability": [
         "linux",
         "macos",
         "windows"
       ],
-      "vulpi_status": "partial",
-      "maturity_level": 4,
+      "vulpi_status": "implemented",
+      "maturity_level": 5,
       "priority": "P0",
       "owning_repo": "vulpi",
       "owner_boundary": "core_team",
@@ -306,7 +308,7 @@
         "Native webview backends manage multiple independent windows by id",
         "Each window enforces its own window-scoped PermissionSet checks"
       ],
-      "validation_evidence": "Pure Window state machine (vulpi/window/window_test.v) and headless examples/multi-window at level 4; native multi-window event loop wiring pending."
+      "validation_evidence": "Multi-window refcounting, per-window PermissionSet, window.* IPC commands, and @vulpi-apps/window bindings unit and integration tested."
     },
     {
       "id": "webview-linux-webkitgtk",
@@ -542,7 +544,7 @@
     {
       "id": "webview-custom-protocol-assets",
       "category": "rendering_webview",
-      "feature": "Embedded frontend asset serving via custom URI scheme (no local HTTP port)",
+      "feature": "Custom URI schemes (vulpi://app/, asset://), SchemeGate readiness, and 206 Range streaming",
       "competitor_support": {
         "tauri": {
           "status": "native",
@@ -566,16 +568,18 @@
         }
       },
       "evidence_source": [
-        "vulpi/webview/webview.v",
-        "vulpi/examples/bridge-probe/main.v"
+        "vulpi/webview/protocol.v",
+        "vulpi/webview/asset_registry.v",
+        "vulpi/webview/isolation_adversarial_test.v",
+        "benchmarks/BENCHMARKS.md"
       ],
       "platform_applicability": [
         "linux",
         "macos",
         "windows"
       ],
-      "vulpi_status": "planned",
-      "maturity_level": 1,
+      "vulpi_status": "implemented",
+      "maturity_level": 6,
       "priority": "P0",
       "owning_repo": "vulpi",
       "owner_boundary": "core_team",
@@ -583,7 +587,7 @@
         "vulpi:// custom protocol registered on WebKitGTK, WKWebView, and WebView2 serving embedded dist assets",
         "SPA routing, MIME types, and capability origin checks work without opening a localhost TCP port"
       ],
-      "validation_evidence": "Currently validate_url allows only http/https/file/about; examples load file:// paths."
+      "validation_evidence": "vulpi://app/ and asset:// custom schemes with SchemeGate (503 readiness locking) and 206 Partial Content disk streaming verified across 1 GiB fixture at 1374.80 MiB/s (BENCHMARKS.md v0.15.0)."
     },
     {
       "id": "webview-gpu-surface-compositing",
@@ -705,9 +709,9 @@
         }
       },
       "evidence_source": [
-        "vulpi/webview/webview.v",
-        "js/src/index.ts",
-        "https://github.com/vulpi-apps/vulpi/pull/8"
+        "vulpi/webview/bridge.v",
+        "vulpi/plugins/adapters/track_c_adapters.v",
+        "js/packages/api/src/index.ts"
       ],
       "platform_applicability": [
         "linux",
@@ -715,8 +719,8 @@
         "windows",
         "web"
       ],
-      "vulpi_status": "partial",
-      "maturity_level": 3,
+      "vulpi_status": "implemented",
+      "maturity_level": 6,
       "priority": "P0",
       "owning_repo": "vulpi",
       "owner_boundary": "core_team",
@@ -724,7 +728,7 @@
         "bridge.v provides safe JSON-encoded bridge_emit_script(event, payload) helper matching window.__vulpi__.emit",
         "WebView backends expose emit_event(event, payload) on main thread without breaking PR #8 menu:action"
       ],
-      "validation_evidence": "bridge_script_source defines local emit/listen; native->JS emit is noted as not wired in webview.v on main (wired in PR #8 only for menu:action)."
+      "validation_evidence": "bridge_emit_script and emit_event deliver JSON-encoded events (menu:action, notification:activated, window:moved/resized) across Linux/macOS/Windows backends."
     },
     {
       "id": "ipc-streaming-channels",
@@ -753,8 +757,10 @@
         }
       },
       "evidence_source": [
-        "js/src/index.ts",
-        "js/test/sdk.test.mjs"
+        "vulpi/ipc/ipc.v",
+        "vulpi/plugins/adapters/dez_adapters.v",
+        "vulpi/plugins/adapters/sidecar_adapters.v",
+        "js/packages/api/src/index.ts"
       ],
       "platform_applicability": [
         "linux",
@@ -762,16 +768,16 @@
         "windows",
         "web"
       ],
-      "vulpi_status": "partial",
-      "maturity_level": 4,
+      "vulpi_status": "implemented",
+      "maturity_level": 5,
       "priority": "P1",
-      "owning_repo": "js",
+      "owning_repo": "vulpi",
       "owner_boundary": "core_team",
       "acceptance_criteria": [
         "Channel/createChannel in @vulpi-apps/sdk backed by real native event/channel stream in vulpi core",
         "Backpressure, idempotent close(), and out-of-order rejection verified end-to-end"
       ],
-      "validation_evidence": "Channel class in js/src/index.ts unit tested (36 node tests) over MockBridge; native V Channel endpoint not yet wired."
+      "validation_evidence": "Native Channel streaming (http.stream SSE, sidecar.run stdout/stderr), structured ChannelFrame JSON encoding (PR #33), backpressure acks, and AbortSignal cancellation tested in V and TS."
     },
     {
       "id": "ipc-ts-binding-codegen",
@@ -800,9 +806,9 @@
         }
       },
       "evidence_source": [
-        "vulpi/cmd/vulpi/cli.v",
-        "js/src/index.ts",
-        "https://github.com/wailsapp/wails/tree/master/v3/pkg/application"
+        "vulpi/cmd/vulpi/codegen_specs.v",
+        "vulpi/plugins/adapters/adapters.v",
+        "js/packages/vite-plugin/src/index.ts"
       ],
       "platform_applicability": [
         "linux",
@@ -810,8 +816,8 @@
         "windows",
         "web"
       ],
-      "vulpi_status": "planned",
-      "maturity_level": 1,
+      "vulpi_status": "implemented",
+      "maturity_level": 4,
       "priority": "P1",
       "owning_repo": "vulpi",
       "owner_boundary": "core_team",
@@ -819,7 +825,7 @@
         "vulpi CLI or build hook emits deterministic .d.ts / TS client functions from V typed command declarations",
         "Generated bindings pass tsc --noEmit and match runtime JSON serialization"
       ],
-      "validation_evidence": "Currently hand-maintained in js/src/*.ts against plugins/adapters/adapters.v."
+      "validation_evidence": "vulpi codegen emits deterministic TypeScript definitions and wrappers across 103 CommandSpecs (adapters, dez_adapters, window_host, track_c_adapters, sidecar_adapters)."
     },
     {
       "id": "ipc-binary-payloads",
@@ -848,8 +854,10 @@
         }
       },
       "evidence_source": [
-        "vulpi/plugins/adapters/adapters.v",
-        "vulpi/webview/bridge.v"
+        "vulpi/ipc/ipc.v",
+        "vulpi/plugins/fs/fs.v",
+        "js/packages/api/src/index.ts",
+        "benchmarks/BENCHMARKS.md"
       ],
       "platform_applicability": [
         "linux",
@@ -857,8 +865,8 @@
         "windows",
         "web"
       ],
-      "vulpi_status": "partial",
-      "maturity_level": 4,
+      "vulpi_status": "implemented",
+      "maturity_level": 5,
       "priority": "P1",
       "owning_repo": "vulpi",
       "owner_boundary": "core_team",
@@ -866,7 +874,7 @@
         "os.info and i18n.locale serialize valid escaped JSON (fixing unescaped hostname/path limit in adapters.v)",
         "Large/binary payload framing benchmarked in vulpi-apps/benchmarks"
       ],
-      "validation_evidence": "adapters.v lines 38-42 explicitly note unescaped JSON limitation; strings-only payload format today."
+      "validation_evidence": "BinaryStore (vulpi://ipc-bin/) and invokeBinary metadata (PR #33) verified at 9.25x-15.97x speedup vs JSON+Base64 across 4 KiB-16 MiB payloads (BENCHMARKS.md v0.15.0)."
     },
     {
       "id": "security-deny-by-default-acl",
@@ -896,8 +904,9 @@
       },
       "evidence_source": [
         "vulpi/capabilities/capabilities.v",
-        "vulpi/docs/adr/0004-capabilities-ipc.md",
-        "vulpi/cmd/vulpi/project.v"
+        "vulpi/capabilities/manifest.v",
+        "vulpi/schemas/v1/capabilities.schema.json",
+        "vulpi/schemas/v1/vulpi.config.schema.json"
       ],
       "platform_applicability": [
         "linux",
@@ -907,7 +916,7 @@
         "ios"
       ],
       "vulpi_status": "implemented",
-      "maturity_level": 4,
+      "maturity_level": 5,
       "priority": "P0",
       "owning_repo": "vulpi",
       "owner_boundary": "core_team",
@@ -916,12 +925,12 @@
         "Deny rules always override allow rules; expired capabilities never match",
         "Project config loads declarative capability grants cleanly in vulpi inspect/build"
       ],
-      "validation_evidence": "vulpi/capabilities/capabilities_test.v passes; live bridge denies ungranted fs.read on Linux/macOS/Windows."
+      "validation_evidence": "Deny-by-default PermissionSet + Draft 2020-12 JSON Schemas (schemas/v1/), dynamic GrantRegistry, and offline `vulpi schema` / `vulpi check` validation verified."
     },
     {
       "id": "security-origin-frame-isolation",
       "category": "security_capabilities",
-      "feature": "Verified per-message frame origin enforcement in webview bridge",
+      "feature": "Per-message frame origin enforcement, ContentRuleList, and SchemeGate sandboxed frames",
       "competitor_support": {
         "tauri": {
           "status": "native",
@@ -945,16 +954,18 @@
         }
       },
       "evidence_source": [
-        "vulpi/webview/bridge.v",
-        "vulpi/docs/adr/0007-webview2-windows-plan.md"
+        "vulpi/webview/origin.v",
+        "vulpi/webview/protocol.v",
+        "vulpi/webview/isolation_adversarial_test.v",
+        "examples/ai-app-playground/vulpi.config.json"
       ],
       "platform_applicability": [
         "linux",
         "macos",
         "windows"
       ],
-      "vulpi_status": "partial",
-      "maturity_level": 3,
+      "vulpi_status": "implemented",
+      "maturity_level": 5,
       "priority": "P0",
       "owning_repo": "vulpi",
       "owner_boundary": "core_team",
@@ -962,12 +973,12 @@
         "Resolve TODO(bridge-origin) on Linux WebKitGTK and macOS WKWebView so capability checks receive real sending frame origin instead of attach-time origin",
         "Cross-origin iframes or external navigations cannot spoof granted origin"
       ],
-      "validation_evidence": "WebView2 reads per-message Source origin; Linux/macOS still pass attach-time BridgeContext.origin (bridge.v line 26)."
+      "validation_evidence": "Per-frame origin checks across WebKitGTK/WKWebView/WebView2, WebKit ContentRuleList & WebView2 subresource filtering, and SchemeGate sandboxapp:// frames verified via isolation_adversarial_test.v."
     },
     {
       "id": "security-fs-path-containment",
       "category": "security_capabilities",
-      "feature": "Scoped filesystem & storage symlink-escape and TOCTOU defense",
+      "feature": "Multi-root scoped filesystem, dynamic GrantRegistry, AssetRegistry, and symlink/TOCTOU defense",
       "competitor_support": {
         "tauri": {
           "status": "native",
@@ -991,10 +1002,10 @@
         }
       },
       "evidence_source": [
-        "vulpi/capabilities/capabilities.v",
+        "vulpi/capabilities/grants.v",
+        "vulpi/webview/asset_registry.v",
         "vulpi/plugins/fs/fs.v",
-        "vulpi/plugins/storage/storage.v",
-        "vulpi/STATUS.md"
+        "vulpi/plugins/storage/storage.v"
       ],
       "platform_applicability": [
         "linux",
@@ -1002,7 +1013,7 @@
         "windows"
       ],
       "vulpi_status": "implemented",
-      "maturity_level": 4,
+      "maturity_level": 5,
       "priority": "P0",
       "owning_repo": "vulpi",
       "owner_boundary": "core_team",
@@ -1010,7 +1021,7 @@
         "Symlink escapes and .. traversals denied in fs and storage",
         "Harden check-then-open TOCTOU race using O_NOFOLLOW / directory-fd relative open where OS supports it"
       ],
-      "validation_evidence": "STATUS.md L4: fs/storage reject symlink escapes in unit tests; check-then-open TOCTOU explicitly documented."
+      "validation_evidence": "Multi-root fs + descriptor-relative openat/O_NOFOLLOW containment + dynamic GrantRegistry + scoped AssetRegistry (asset://) verified by unit and adversarial isolation tests."
     },
     {
       "id": "security-csp-and-navigation-guard",
@@ -1040,15 +1051,16 @@
       },
       "evidence_source": [
         "vulpi/webview/webview.v",
-        "https://github.com/blackboardsh/electrobun/blob/main/package/src/core/navigation_rules.zig"
+        "vulpi/webview/origin.v",
+        "vulpi/schemas/v1/capabilities.schema.json"
       ],
       "platform_applicability": [
         "linux",
         "macos",
         "windows"
       ],
-      "vulpi_status": "planned",
-      "maturity_level": 1,
+      "vulpi_status": "implemented",
+      "maturity_level": 5,
       "priority": "P0",
       "owning_repo": "vulpi",
       "owner_boundary": "core_team",
@@ -1056,7 +1068,7 @@
         "WebView Config supports optional navigation allowlist and CSP injection",
         "Blocked navigations / target=_blank popups fail closed instead of inheriting bridge privileges"
       ],
-      "validation_evidence": "Currently only validate_url checks scheme (http/https/file/about); no runtime navigation guard or CSP injection."
+      "validation_evidence": "Declarative CSP injection, navigation_allowlist, popup blocking, and javascript:/data: top-level deny enforced across Linux/macOS/Windows backends."
     },
     {
       "id": "plugin-manifest-registry",
@@ -1107,7 +1119,7 @@
     {
       "id": "plugin-fs",
       "category": "plugins_core",
-      "feature": "Scoped filesystem plugin (read, write, list) + TS client",
+      "feature": "Multi-root scoped filesystem plugin (read/write/list/stat/mkdir/remove/copy/move/tree/export/binary) + TS client",
       "competitor_support": {
         "tauri": {
           "status": "plugin",
@@ -1132,8 +1144,8 @@
       },
       "evidence_source": [
         "vulpi/plugins/fs/fs.v",
-        "vulpi/plugins/adapters/adapters.v",
-        "js/src/fs.ts"
+        "vulpi/plugins/adapters/dez_adapters.v",
+        "js/packages/plugin-fs/src/index.ts"
       ],
       "platform_applicability": [
         "linux",
@@ -1142,7 +1154,7 @@
         "web"
       ],
       "vulpi_status": "implemented",
-      "maturity_level": 4,
+      "maturity_level": 5,
       "priority": "P0",
       "owning_repo": "vulpi",
       "owner_boundary": "core_team",
@@ -1150,12 +1162,12 @@
         "fs.read, fs.write, fs.list enforce root containment and capability checks",
         "@vulpi-apps/sdk/fs passes end-to-end integration test against live native adapter"
       ],
-      "validation_evidence": "fs_test.v, adapters_test.v, and js/test/plugins.test.mjs pass at level 4; denied fs.read live-verified on L/M/W."
+      "validation_evidence": "Multi-root fs, BinaryStore fs.read_bytes/write_bytes, fs.move/tree/canonical_path/temp_folders/export_file, and atomic 0600 writes verified in V and @vulpi-apps/plugin-fs."
     },
     {
       "id": "plugin-http",
       "category": "plugins_core",
-      "feature": "Allowlisted HTTP client plugin + TS client",
+      "feature": "Allowlisted streaming HTTP/SSE client, direct-to-disk download, and SSRF/DNS-rebinding protection",
       "competitor_support": {
         "tauri": {
           "status": "plugin",
@@ -1180,8 +1192,8 @@
       },
       "evidence_source": [
         "vulpi/plugins/http/http.v",
-        "vulpi/plugins/adapters/adapters.v",
-        "js/src/http.ts"
+        "vulpi/plugins/adapters/dez_adapters.v",
+        "js/packages/plugin-http/src/index.ts"
       ],
       "platform_applicability": [
         "linux",
@@ -1190,7 +1202,7 @@
         "web"
       ],
       "vulpi_status": "implemented",
-      "maturity_level": 4,
+      "maturity_level": 5,
       "priority": "P1",
       "owning_repo": "vulpi",
       "owner_boundary": "core_team",
@@ -1198,7 +1210,7 @@
         "Zero HttpClient denies all URLs; only HTTPS (or loopback) on explicit host allowlist permitted",
         "Support method/headers/body options cleanly beyond GET-only if required"
       ],
-      "validation_evidence": "vulpi/plugins/http/http_test.v and js/test/plugins.test.mjs pass at level 4 using fake fetcher."
+      "validation_evidence": "http.request_v2, SSE http.stream/cancel, direct-to-disk http.download, multipart, and SSRF/DNS-rebinding guards verified in V and @vulpi-apps/plugin-http."
     },
     {
       "id": "plugin-log",
@@ -1394,7 +1406,7 @@
     {
       "id": "plugin-js-sdk-and-npm-ecosystem",
       "category": "plugins_core",
-      "feature": "@vulpi-apps/* npm ecosystem (@vulpi-apps/api or sdk, vite-plugin, test, plugin-sdk, automation)",
+      "feature": "@vulpi-apps/* npm workspace (32 packages: api, sdk, window, cli, vite-plugin, test, plugin-sdk, automation, plugins)",
       "competitor_support": {
         "tauri": {
           "status": "native",
@@ -1419,8 +1431,9 @@
       },
       "evidence_source": [
         "js/package.json",
-        "js/src/index.ts",
-        "ORIGINAL_REQUEST.md"
+        "js/README.md",
+        "js/packages/api/package.json",
+        "js/packages/window/package.json"
       ],
       "platform_applicability": [
         "web",
@@ -1428,8 +1441,8 @@
         "macos",
         "windows"
       ],
-      "vulpi_status": "partial",
-      "maturity_level": 4,
+      "vulpi_status": "implemented",
+      "maturity_level": 5,
       "priority": "P0",
       "owning_repo": "js",
       "owner_boundary": "core_team",
@@ -1437,7 +1450,7 @@
         "@vulpi-apps/sdk (or @vulpi-apps/api alias), @vulpi-apps/vite-plugin, @vulpi-apps/test, @vulpi-apps/plugin-sdk, @vulpi-apps/automation packaged and tested",
         "Tarball clean-env tests pass on npm, pnpm, Yarn, and Bun"
       ],
-      "validation_evidence": "vulpi-apps/js (@vulpi-apps/sdk v0.0.0) has 36 passing node tests; other @vulpi-apps/* packages not yet created/published."
+      "validation_evidence": "32 workspace packages in vulpi-apps/js aligned at v0.14.2 with CycloneDX 1.5 SBOM and clean-env npm pack verification across npm, pnpm, Yarn, and Bun."
     },
     {
       "id": "native-system-tray",
@@ -1466,17 +1479,17 @@
         }
       },
       "evidence_source": [
-        "https://github.com/vulpi-apps/vulpi/pull/6",
-        "vulpi/platform/platform.v",
-        "ORIGINAL_REQUEST.md"
+        "vulpi/webview/tray.v",
+        "vulpi/webview/tray_test.v",
+        "vulpi/docs/system_tray.md"
       ],
       "platform_applicability": [
         "linux",
         "macos",
         "windows"
       ],
-      "vulpi_status": "in_pr_draft",
-      "maturity_level": 3,
+      "vulpi_status": "implemented",
+      "maturity_level": 4,
       "priority": "P0",
       "owning_repo": "vulpi",
       "owner_boundary": "medvednikov_reserved",
@@ -1484,7 +1497,7 @@
         "@medvednikov owns implementation via PR #6 (feat/linux-system-tray); core team enforces non-interference",
         "Core team only reviews/integrates when @medvednikov marks ready for review"
       ],
-      "validation_evidence": "Draft PR vulpi-apps/vulpi#6 adds webview.run_with_tray across Linux X11/Wayland, macOS, Windows; pending CI & live GUI smoke."
+      "validation_evidence": "@medvednikov system tray capability merged (XEmbed X11, Wayland SNI/dbusmenu, NSStatusItem, Shell_NotifyIconW); unit/config tested at L4."
     },
     {
       "id": "native-menus",
@@ -1513,16 +1526,17 @@
         }
       },
       "evidence_source": [
-        "https://github.com/vulpi-apps/vulpi/pull/8",
-        "ORIGINAL_REQUEST.md"
+        "vulpi/webview/menu.v",
+        "vulpi/plugins/adapters/track_c_adapters.v",
+        "js/packages/plugin-menu/package.json"
       ],
       "platform_applicability": [
         "linux",
         "macos",
         "windows"
       ],
-      "vulpi_status": "in_pr_draft",
-      "maturity_level": 3,
+      "vulpi_status": "implemented",
+      "maturity_level": 5,
       "priority": "P0",
       "owning_repo": "vulpi",
       "owner_boundary": "medvednikov_reserved",
@@ -1530,7 +1544,7 @@
         "@medvednikov owns implementation via PR #8 (feat/native-menus-desktop)",
         "Core team preserves WebView interface compatibility (set_menu, show_context_menu) in any test doubles"
       ],
-      "validation_evidence": "Draft PR vulpi-apps/vulpi#8 adds MenuItem, set_menu, show_context_menu, menu:action; pending CI & live GUI smoke."
+      "validation_evidence": "@medvednikov native menus merged + Track C-1 menu.* IPC adapters + thin @vulpi-apps/plugin-menu TypeScript IPC client."
     },
     {
       "id": "native-dialogs",
@@ -1559,9 +1573,9 @@
         }
       },
       "evidence_source": [
-        "vulpi-native-api-ownership.md",
-        "ORIGINAL_REQUEST.md",
-        "https://github.com/tauri-apps/plugins-workspace/tree/v2/plugins/dialog"
+        "vulpi/webview/dialogs.v",
+        "vulpi/plugins/adapters/track_c_adapters.v",
+        "js/packages/plugin-dialog/package.json"
       ],
       "platform_applicability": [
         "linux",
@@ -1570,8 +1584,8 @@
         "android",
         "ios"
       ],
-      "vulpi_status": "reserved_external",
-      "maturity_level": 1,
+      "vulpi_status": "implemented",
+      "maturity_level": 5,
       "priority": "P1",
       "owning_repo": "vulpi",
       "owner_boundary": "medvednikov_reserved",
@@ -1579,7 +1593,7 @@
         "Zero competing native dialog implementations by core team",
         "Shared capabilities.PermissionSet & ipc.Router remain ready to host dialog.* commands"
       ],
-      "validation_evidence": "Reserved for @medvednikov; not started in repo."
+      "validation_evidence": "@medvednikov native dialogs merged + Track C-1 dialog.* IPC adapters with DynamicGrant minting + thin @vulpi-apps/plugin-dialog TypeScript IPC client."
     },
     {
       "id": "native-clipboard",
@@ -1608,9 +1622,9 @@
         }
       },
       "evidence_source": [
-        "vulpi-native-api-ownership.md",
-        "vulpi/platform/platform.v",
-        "vulpi/cmd/vulpi/cli.v"
+        "vulpi/webview/clipboard.v",
+        "vulpi/docs/native_clipboard.md",
+        "vulpi/plugins/adapters/track_c_adapters.v"
       ],
       "platform_applicability": [
         "linux",
@@ -1619,8 +1633,8 @@
         "android",
         "ios"
       ],
-      "vulpi_status": "reserved_external",
-      "maturity_level": 1,
+      "vulpi_status": "implemented",
+      "maturity_level": 4,
       "priority": "P1",
       "owning_repo": "vulpi",
       "owner_boundary": "medvednikov_reserved",
@@ -1628,7 +1642,7 @@
         "Zero competing clipboard FFI by core team",
         "platform.Capability.clipboard enum entry preserved for @medvednikov"
       ],
-      "validation_evidence": "Capability enum entry exists in platform/platform.v; implementation reserved for @medvednikov."
+      "validation_evidence": "@medvednikov native clipboard merged + Track C-1 clipboard.* adapters + @vulpi-apps/api clipboard helpers."
     },
     {
       "id": "native-notifications",
@@ -1657,9 +1671,9 @@
         }
       },
       "evidence_source": [
-        "vulpi-native-api-ownership.md",
-        "vulpi/platform/platform.v",
-        "vulpi/cmd/vulpi/cli.v"
+        "vulpi/webview/notifications.v",
+        "vulpi/plugins/adapters/track_c_adapters.v",
+        "js/packages/plugin-notification/package.json"
       ],
       "platform_applicability": [
         "linux",
@@ -1668,8 +1682,8 @@
         "android",
         "ios"
       ],
-      "vulpi_status": "reserved_external",
-      "maturity_level": 1,
+      "vulpi_status": "implemented",
+      "maturity_level": 5,
       "priority": "P1",
       "owning_repo": "vulpi",
       "owner_boundary": "medvednikov_reserved",
@@ -1677,7 +1691,7 @@
         "Zero competing notification FFI by core team",
         "platform.Capability.notifications enum entry preserved for @medvednikov"
       ],
-      "validation_evidence": "Capability enum entry exists in platform/platform.v; implementation reserved for @medvednikov."
+      "validation_evidence": "@medvednikov native notifications merged + Track C-1 notification.show / notification:activated + thin @vulpi-apps/plugin-notification TypeScript IPC client."
     },
     {
       "id": "native-global-shortcuts",
@@ -1706,16 +1720,16 @@
         }
       },
       "evidence_source": [
-        "vulpi-native-api-ownership.md",
-        "ORIGINAL_REQUEST.md"
+        "vulpi/webview/global_shortcuts.v",
+        "vulpi/docs/native_global_shortcuts.md"
       ],
       "platform_applicability": [
         "linux",
         "macos",
         "windows"
       ],
-      "vulpi_status": "reserved_external",
-      "maturity_level": 1,
+      "vulpi_status": "implemented",
+      "maturity_level": 4,
       "priority": "P2",
       "owning_repo": "vulpi",
       "owner_boundary": "medvednikov_reserved",
@@ -1723,7 +1737,7 @@
         "Zero competing global shortcut FFI by core team",
         "window.__vulpi__.emit event seam available for shortcut trigger events"
       ],
-      "validation_evidence": "Reserved for @medvednikov; not started in repo."
+      "validation_evidence": "@medvednikov native global shortcuts merged in vulpi/webview/global_shortcuts* and documented in docs/native_global_shortcuts.md."
     },
     {
       "id": "native-shell-sidecars",
@@ -1752,17 +1766,18 @@
         }
       },
       "evidence_source": [
-        "vulpi-native-api-ownership.md",
-        "vulpi/platform/platform.v",
-        "vulpi/cmd/vulpi/cli.v"
+        "vulpi/plugins/sidecar/sidecar.v",
+        "vulpi/plugins/sidecar/manager.v",
+        "vulpi/plugins/adapters/sidecar_adapters.v",
+        "js/packages/plugin-sidecar/package.json"
       ],
       "platform_applicability": [
         "linux",
         "macos",
         "windows"
       ],
-      "vulpi_status": "reserved_external",
-      "maturity_level": 1,
+      "vulpi_status": "implemented",
+      "maturity_level": 5,
       "priority": "P1",
       "owning_repo": "vulpi",
       "owner_boundary": "medvednikov_reserved",
@@ -1770,7 +1785,7 @@
         "Zero competing shell/sidecar IPC plugins by core team",
         "platform.Capability.shell enum entry preserved for @medvednikov"
       ],
-      "validation_evidence": "Capability enum entry exists in platform/platform.v; implementation reserved for @medvednikov."
+      "validation_evidence": "@medvednikov allowlisted sidecar runner merged + Track C-2 OS confinement (Landlock/Seccomp/Seatbelt/JobObject), streaming Channel I/O, and thin @vulpi-apps/plugin-sidecar."
     },
     {
       "id": "native-sql-sqlite",
@@ -1799,8 +1814,9 @@
         }
       },
       "evidence_source": [
-        "vulpi-native-api-ownership.md",
-        "ORIGINAL_REQUEST.md"
+        "vulpi/plugins/sql/sql.v",
+        "vulpi/plugins/sql/sql_test.v",
+        "vulpi/docs/sqlite_plugin.md"
       ],
       "platform_applicability": [
         "linux",
@@ -1809,8 +1825,8 @@
         "android",
         "ios"
       ],
-      "vulpi_status": "reserved_external",
-      "maturity_level": 1,
+      "vulpi_status": "implemented",
+      "maturity_level": 4,
       "priority": "P1",
       "owning_repo": "vulpi",
       "owner_boundary": "medvednikov_reserved",
@@ -1818,7 +1834,7 @@
         "Zero competing SQL/SQLite plugin by core team",
         "Core examples use plugins/storage (KV) rather than adding SQLite"
       ],
-      "validation_evidence": "Reserved for @medvednikov; not started in repo."
+      "validation_evidence": "@medvednikov local SQLite plugin merged in vulpi/plugins/sql and verified by sql_test.v."
     },
     {
       "id": "native-secure-storage",
@@ -1847,8 +1863,9 @@
         }
       },
       "evidence_source": [
-        "vulpi-native-api-ownership.md",
-        "ORIGINAL_REQUEST.md"
+        "vulpi/webview/secure_storage.v",
+        "vulpi/docs/native_secure_storage.md",
+        "vulpi/plugins/adapters/track_c_adapters.v"
       ],
       "platform_applicability": [
         "linux",
@@ -1857,8 +1874,8 @@
         "android",
         "ios"
       ],
-      "vulpi_status": "reserved_external",
-      "maturity_level": 1,
+      "vulpi_status": "implemented",
+      "maturity_level": 4,
       "priority": "P1",
       "owning_repo": "vulpi",
       "owner_boundary": "medvednikov_reserved",
@@ -1866,7 +1883,7 @@
         "Zero competing keychain/secure-storage module by core team",
         "Core plugins/storage stays explicitly documented as unencrypted file-backed KV"
       ],
-      "validation_evidence": "Reserved for @medvednikov; not started in repo."
+      "validation_evidence": "@medvednikov CredentialStore merged + Track C-1 secure_storage.* IPC adapters + @vulpi-apps/api secureStorage helpers."
     },
     {
       "id": "native-deep-links",
@@ -1895,8 +1912,8 @@
         }
       },
       "evidence_source": [
-        "vulpi-native-api-ownership.md",
-        "ORIGINAL_REQUEST.md"
+        "vulpi/webview/deep_links.v",
+        "vulpi/docs/native_deep_links.md"
       ],
       "platform_applicability": [
         "linux",
@@ -1905,8 +1922,8 @@
         "android",
         "ios"
       ],
-      "vulpi_status": "reserved_external",
-      "maturity_level": 1,
+      "vulpi_status": "implemented",
+      "maturity_level": 4,
       "priority": "P2",
       "owning_repo": "vulpi",
       "owner_boundary": "medvednikov_reserved",
@@ -1914,7 +1931,7 @@
         "Zero competing deep-link runtime handler by core team",
         "Bundler desktop/plist schemas remain open for @medvednikov to extend with URL schemes"
       ],
-      "validation_evidence": "Reserved for @medvednikov; not started in repo."
+      "validation_evidence": "@medvednikov deep links merged in vulpi/webview/deep_links* and documented in docs/native_deep_links.md."
     },
     {
       "id": "native-autostart",
@@ -1943,23 +1960,23 @@
         }
       },
       "evidence_source": [
-        "vulpi-native-api-ownership.md",
-        "ORIGINAL_REQUEST.md"
+        "vulpi/webview/autostart.v",
+        "vulpi/docs/native_autostart.md"
       ],
       "platform_applicability": [
         "linux",
         "macos",
         "windows"
       ],
-      "vulpi_status": "reserved_external",
-      "maturity_level": 1,
+      "vulpi_status": "implemented",
+      "maturity_level": 4,
       "priority": "P2",
       "owning_repo": "vulpi",
       "owner_boundary": "medvednikov_reserved",
       "acceptance_criteria": [
         "Zero competing autostart implementation by core team"
       ],
-      "validation_evidence": "Reserved for @medvednikov; not started in repo."
+      "validation_evidence": "@medvednikov Autostart API merged in vulpi/webview/autostart* and documented in docs/native_autostart.md."
     },
     {
       "id": "native-single-instance",
@@ -1988,23 +2005,23 @@
         }
       },
       "evidence_source": [
-        "vulpi-native-api-ownership.md",
-        "ORIGINAL_REQUEST.md"
+        "vulpi/webview/single_instance.v",
+        "vulpi/docs/native_single_instance.md"
       ],
       "platform_applicability": [
         "linux",
         "macos",
         "windows"
       ],
-      "vulpi_status": "reserved_external",
-      "maturity_level": 1,
+      "vulpi_status": "implemented",
+      "maturity_level": 4,
       "priority": "P1",
       "owning_repo": "vulpi",
       "owner_boundary": "medvednikov_reserved",
       "acceptance_criteria": [
         "Zero competing single-instance lock implementation by core team"
       ],
-      "validation_evidence": "Reserved for @medvednikov; not started in repo."
+      "validation_evidence": "@medvednikov claim_instance single-instance lock merged in vulpi/webview/single_instance* and documented in docs/native_single_instance.md."
     },
     {
       "id": "native-window-state",
@@ -2033,16 +2050,17 @@
         }
       },
       "evidence_source": [
-        "vulpi-native-api-ownership.md",
-        "vulpi/window/window.v"
+        "vulpi/webview/window_bounds.v",
+        "vulpi/docs/native_window_state.md",
+        "vulpi/plugins/adapters/track_c_adapters.v"
       ],
       "platform_applicability": [
         "linux",
         "macos",
         "windows"
       ],
-      "vulpi_status": "reserved_external",
-      "maturity_level": 1,
+      "vulpi_status": "implemented",
+      "maturity_level": 4,
       "priority": "P2",
       "owning_repo": "vulpi",
       "owner_boundary": "medvednikov_reserved",
@@ -2050,7 +2068,7 @@
         "Zero competing native window-state persistence plugin by core team",
         "vulpi.window remains pure state logic without disk persistence"
       ],
-      "validation_evidence": "Reserved for @medvednikov; vulpi/window/window.v is pure in-memory logic."
+      "validation_evidence": "@medvednikov window_bounds merged + Track C-1 window_bounds.* IPC adapters + @vulpi-apps/api windowBounds."
     },
     {
       "id": "native-drag-and-drop",
@@ -2079,28 +2097,30 @@
         }
       },
       "evidence_source": [
-        "vulpi-native-api-ownership.md",
-        "ORIGINAL_REQUEST.md"
+        "vulpi/webview/file_drop.v",
+        "vulpi/docs/native_file_drop.md",
+        "vulpi/plugins/adapters/track_c_adapters.v",
+        "js/packages/window/src/index.ts"
       ],
       "platform_applicability": [
         "linux",
         "macos",
         "windows"
       ],
-      "vulpi_status": "reserved_external",
-      "maturity_level": 1,
+      "vulpi_status": "implemented",
+      "maturity_level": 5,
       "priority": "P2",
       "owning_repo": "vulpi",
       "owner_boundary": "medvednikov_reserved",
       "acceptance_criteria": [
         "Zero competing OS drag-and-drop / drag-region FFI by core team"
       ],
-      "validation_evidence": "Reserved for @medvednikov; not started in repo."
+      "validation_evidence": "@medvednikov file_drop merged + Track C-1 main-webview DnD + file_drop.* DynamicGrant adapters + @vulpi-apps/window onDragDropEvent."
     },
     {
       "id": "cli-native-tooling",
       "category": "cli_dx_scaffolding",
-      "feature": "Canonical native V CLI (doctor, info, capabilities, build, dev, check, bundle, inspect, completion)",
+      "feature": "Canonical native V CLI (23 subcommands incl. schema, migrate, codegen, package, update, completion)",
       "competitor_support": {
         "tauri": {
           "status": "native",
@@ -2125,8 +2145,8 @@
       },
       "evidence_source": [
         "vulpi/cmd/vulpi/cli.v",
-        "vulpi/cmd/vulpi/inspect.v",
-        "vulpi/cmd/vulpi/completion.v",
+        "vulpi/cmd/vulpi/schema.v",
+        "vulpi/cmd/vulpi/commands.v",
         "vulpi/STATUS.md"
       ],
       "platform_applicability": [
@@ -2135,7 +2155,7 @@
         "windows"
       ],
       "vulpi_status": "implemented",
-      "maturity_level": 4,
+      "maturity_level": 5,
       "priority": "P0",
       "owning_repo": "vulpi",
       "owner_boundary": "core_team",
@@ -2143,7 +2163,7 @@
         "Single canonical CLI written in V (no second JS/TS CLI implementation)",
         "All subcommands deterministic with --json support and cross-platform builds on Linux/macOS/Windows"
       ],
-      "validation_evidence": "vulpi/cmd/vulpi/cli_test.v passes at level 4; Linux CLI tarballs released up to v0.13.0."
+      "validation_evidence": "All 23 CLI subcommands unit-tested with --json parity, single-source version.v synced with v.mod (0.15.0), and cross-platform binaries built & smoked in release CI."
     },
     {
       "id": "cli-npm-optionaldeps-wrapper",
@@ -2172,16 +2192,17 @@
         }
       },
       "evidence_source": [
-        "ORIGINAL_REQUEST.md",
-        "https://github.com/tauri-apps/tauri/tree/dev/crates/tauri-cli"
+        "js/packages/cli/package.json",
+        "js/packages/cli/bin/vulpi.js",
+        "js/.github/workflows/ci.yml"
       ],
       "platform_applicability": [
         "linux",
         "macos",
         "windows"
       ],
-      "vulpi_status": "planned",
-      "maturity_level": 1,
+      "vulpi_status": "implemented",
+      "maturity_level": 5,
       "priority": "P0",
       "owning_repo": "js",
       "owner_boundary": "core_team",
@@ -2189,7 +2210,7 @@
         "@vulpi-apps/cli resolves @vulpi-apps/cli-{linux,darwin,win32}-{x64,arm64} (+ musl) with zero postinstall scripts",
         "Works with --ignore-scripts across npm, pnpm, Yarn, and Bun; forwards signals/stdin/stdout/stderr/exit code"
       ],
-      "validation_evidence": "Not yet implemented; required by R4."
+      "validation_evidence": "@vulpi-apps/cli + 7 platform optionalDependencies packages (zero postinstall) verified with --ignore-scripts across npm, pnpm, Yarn, and Bun."
     },
     {
       "id": "dx-hot-reload-dev-server",
@@ -2219,7 +2240,7 @@
       },
       "evidence_source": [
         "vulpi/cmd/vulpi/project.v",
-        "ORIGINAL_REQUEST.md"
+        "js/packages/vite-plugin/src/index.ts"
       ],
       "platform_applicability": [
         "linux",
@@ -2227,8 +2248,8 @@
         "windows",
         "web"
       ],
-      "vulpi_status": "partial",
-      "maturity_level": 3,
+      "vulpi_status": "implemented",
+      "maturity_level": 4,
       "priority": "P0",
       "owning_repo": "vulpi",
       "owner_boundary": "core_team",
@@ -2236,7 +2257,7 @@
         "vulpi dev coordinates frontend dev server URL + live V binary rebuild without manual restart",
         "@vulpi-apps/vite-plugin injects mock/dev bridge metadata seamlessly"
       ],
-      "validation_evidence": "vulpi dev currently runs one-shot build + exec without file watching or frontend HMR coordination."
+      "validation_evidence": "vulpi dev polling watcher + .vulpi/dev-url HMR coordination and @vulpi-apps/vite-plugin manifest/codegen integration verified."
     },
     {
       "id": "dx-scaffolding-cna-cva",
@@ -2312,8 +2333,8 @@
         }
       },
       "evidence_source": [
-        "ORIGINAL_REQUEST.md",
-        "https://github.com/tauri-apps/tauri/tree/dev/crates/tauri-driver"
+        "js/packages/test/src/index.ts",
+        "js/packages/automation/src/index.ts"
       ],
       "platform_applicability": [
         "linux",
@@ -2321,8 +2342,8 @@
         "windows",
         "web"
       ],
-      "vulpi_status": "planned",
-      "maturity_level": 1,
+      "vulpi_status": "implemented",
+      "maturity_level": 4,
       "priority": "P1",
       "owning_repo": "js",
       "owner_boundary": "core_team",
@@ -2330,7 +2351,7 @@
         "@vulpi-apps/test provides deterministic bridge/capability fixture harness",
         "@vulpi-apps/automation drives headless/Xvfb or native webview E2E tests in CI"
       ],
-      "validation_evidence": "Manual bridge-probe JSON file dump exists; no @vulpi-apps/test or @vulpi-apps/automation package yet."
+      "validation_evidence": "@vulpi-apps/test (createMockBridge + assertion helpers) and @vulpi-apps/automation (headless + WebKitWebDriver session) tested in vulpi-apps/js."
     },
     {
       "id": "bundler-linux-packages",
@@ -2365,8 +2386,8 @@
       "platform_applicability": [
         "linux"
       ],
-      "vulpi_status": "partial",
-      "maturity_level": 4,
+      "vulpi_status": "implemented",
+      "maturity_level": 5,
       "priority": "P0",
       "owning_repo": "vulpi",
       "owner_boundary": "core_team",
@@ -2374,7 +2395,7 @@
         "dpkg -i / launch / dpkg -r verified in Linux CI for generated .deb",
         "AppImage (and optional .rpm) bundle formats planned and tested"
       ],
-      "validation_evidence": "STATUS.md L4: build_deb_package builds real .deb verified with dpkg-deb --info/--contents; install/launch/uninstall unverified."
+      "validation_evidence": ".desktop, .deb (dpkg -i -> Xvfb launch -> dpkg -r CI smoke verified), AppImage, RPM, deterministic .tar.gz, SHA256SUMS, and CycloneDX/SPDX SBOM."
     },
     {
       "id": "bundler-macos-app-dmg",
@@ -2409,7 +2430,7 @@
       "platform_applicability": [
         "macos"
       ],
-      "vulpi_status": "partial",
+      "vulpi_status": "implemented",
       "maturity_level": 4,
       "priority": "P1",
       "owning_repo": "vulpi",
@@ -2418,7 +2439,7 @@
         "macOS CI verifies .app bundle layout, Info.plist, and launch",
         "DMG creation and optional codesign/notarytool hooks execute when signing certs are supplied"
       ],
-      "validation_evidence": "vulpi/bundler produces macOS .app plan + Info.plist + materializer at L4; not yet verified on macos-15 CI."
+      "validation_evidence": ".app bundle (configurable bundle_id, .icns, entitlements), .dmg, .pkg, and codesign/notarytool/lipo hooks unit-tested at L4 (external Apple signing cert)."
     },
     {
       "id": "bundler-windows-installers",
@@ -2453,7 +2474,7 @@
       "platform_applicability": [
         "windows"
       ],
-      "vulpi_status": "partial",
+      "vulpi_status": "implemented",
       "maturity_level": 4,
       "priority": "P1",
       "owning_repo": "vulpi",
@@ -2462,7 +2483,7 @@
         "Windows CI verifies materialized bundle with WebView2Loader.dll launches cleanly",
         "NSIS/MSI installer staging and optional signtool hooks supported"
       ],
-      "validation_evidence": "vulpi/bundler materializes Windows bundle plan + WebView2Loader.dll copy at L4; installer generation not started."
+      "validation_evidence": "Windows flat bundle (WebView2Loader.dll, PerMonitorV2 DPI manifest), NSIS, WiX MSI, and signtool hooks unit-tested at L4."
     },
     {
       "id": "updater-signed-delta",
@@ -2493,14 +2514,14 @@
       "evidence_source": [
         "vulpi/updater/updater.v",
         "vulpi/docs/adr/0008-signed-updater.md",
-        "vulpi/STATUS.md"
+        "vulpi/schemas/v1/updater.schema.json"
       ],
       "platform_applicability": [
         "linux",
         "macos",
         "windows"
       ],
-      "vulpi_status": "partial",
+      "vulpi_status": "implemented",
       "maturity_level": 4,
       "priority": "P0",
       "owning_repo": "vulpi",
@@ -2509,7 +2530,7 @@
         "Fail-closed Ed25519 signature, channel binding, and anti-rollback verified (done L4)",
         "Add live HTTPS manifest/artifact download, SHA-256 verification, atomic binary replace/relaunch, and delta/bsdiff option"
       ],
-      "validation_evidence": "updater_test.v passes RFC 8032 vectors + tamper/downgrade rejection at L4; live HTTPS fetch, binary apply, and signing custody external."
+      "validation_evidence": "SemVer 2.0.0 prerelease ordering, Ed25519 RFC 8032 verification, HTTPS streaming downloader, atomic swap, rollback markers, and keygen/sign implemented at L4."
     },
     {
       "id": "ci-release-action-sbom-oidc",
@@ -2538,16 +2559,18 @@
         }
       },
       "evidence_source": [
-        "ORIGINAL_REQUEST.md",
-        "https://github.com/tauri-apps/tauri-action/blob/dev/action.yml"
+        "vulpi/.github/workflows/release.yml",
+        "action/action.yml",
+        "homebrew-tap/Formula/vulpi.rb",
+        "aur-package/vulpi/PKGBUILD"
       ],
       "platform_applicability": [
         "linux",
         "macos",
         "windows"
       ],
-      "vulpi_status": "partial",
-      "maturity_level": 3,
+      "vulpi_status": "implemented",
+      "maturity_level": 5,
       "priority": "P0",
       "owning_repo": "vulpi",
       "owner_boundary": "core_team",
@@ -2555,7 +2578,7 @@
         "Multi-OS release workflow builds Linux/macOS/Windows CLI & runtime tarballs with SHA-256 + SBOMs",
         "npm publish workflow uses OIDC --provenance (or reports exact org/trusted-publisher blocker)"
       ],
-      "validation_evidence": "Linux CLI tarballs v0.1.0-v0.13.0 released; macOS/Windows releases, SBOMs, and npm OIDC pending."
+      "validation_evidence": "Multi-OS CLI releases (v0.14.0-v0.15.0), SHA256SUMS, CycloneDX 1.5 SBOM, build provenance attestations, vulpi-apps/action, homebrew-tap, and aur-package live; npm live publish pending org/OIDC setup."
     },
     {
       "id": "conformance-cross-repo-gates",
@@ -2585,16 +2608,16 @@
       },
       "evidence_source": [
         "conformance/check.py",
-        "vulpi/AGENTS.md",
-        "ORIGINAL_REQUEST.md"
+        "conformance/check_repo_standards.py",
+        "conformance/competitive-matrix.json"
       ],
       "platform_applicability": [
         "linux",
         "macos",
         "windows"
       ],
-      "vulpi_status": "partial",
-      "maturity_level": 4,
+      "vulpi_status": "implemented",
+      "maturity_level": 5,
       "priority": "P0",
       "owning_repo": "conformance",
       "owner_boundary": "core_team",
@@ -2602,7 +2625,7 @@
         "conformance/check.py validates competitive-matrix.json against competitive-matrix.schema.json",
         "Enforces Vlang Science standards (exact pins, missing_public_docs=0, v fmt) and @medvednikov boundary checks"
       ],
-      "validation_evidence": "conformance/check.py checks repo files and v0.13.0 release tag alignment; schema/standards checks not yet wired."
+      "validation_evidence": "Validates competitive-matrix.json, enforces Track C thin-adapter & @medvednikov ownership boundaries, Draft 2020-12 JSON Schemas, and cross-repo standards across all 11 repos."
     },
     {
       "id": "benchmarks-reproducible-harness",
@@ -2631,17 +2654,17 @@
         }
       },
       "evidence_source": [
-        "benchmarks/README.md",
+        "benchmarks/BENCHMARKS.md",
         "benchmarks/bench.py",
-        "benchmarks/ipc-bench/main.v"
+        "benchmarks/results/latest.json"
       ],
       "platform_applicability": [
         "linux",
         "macos",
         "windows"
       ],
-      "vulpi_status": "partial",
-      "maturity_level": 4,
+      "vulpi_status": "implemented",
+      "maturity_level": 5,
       "priority": "P1",
       "owning_repo": "benchmarks",
       "owner_boundary": "core_team",
@@ -2649,7 +2672,153 @@
         "Merge feat/ipc-bench cleanly into benchmarks/main",
         "Add process-tree PSS (/proc/<pid>/smaps_rollup) + live webview IPC RTT + same-host equivalent-app comparisons"
       ],
-      "validation_evidence": "bench.py and ipc-bench (on feat/ipc-bench) verified at L4; process-tree PSS and GUI RTT not yet implemented."
+      "validation_evidence": "v0.15.0 BENCHMARKS.md verified on Linux: real /proc/<pid>/smaps_rollup PSS, 95.862 us p50 live WebKitGTK E2E IPC RTT, BinaryStore 9.25x-15.97x speedup, and 1 GiB 206 Range streaming at 1374.80 MiB/s."
+    },
+    {
+      "id": "security-os-confinement",
+      "category": "security_capabilities",
+      "feature": "OS-level process confinement (Landlock, Seccomp-BPF, macOS Seatbelt, Win32 Job Objects)",
+      "competitor_support": {
+        "tauri": {
+          "status": "none",
+          "mechanism": "No built-in Landlock/Seatbelt/JobObject sidecar confinement"
+        },
+        "electron": {
+          "status": "partial",
+          "mechanism": "Chromium OS renderer sandbox; utilityProcess unsandboxed by default"
+        },
+        "wails": {
+          "status": "none",
+          "mechanism": "Standard Go os/exec without kernel confinement"
+        },
+        "neutralinojs": {
+          "status": "none",
+          "mechanism": "Unconfined subprocess extensions"
+        },
+        "electrobun": {
+          "status": "none",
+          "mechanism": "Standard Bun.spawn without Landlock/Seatbelt wrapper"
+        }
+      },
+      "evidence_source": [
+        "vulpi/plugins/confinement/",
+        "vulpi/plugins/sidecar/runner_nix.c.v",
+        "vulpi/plugins/sidecar/runner_windows.c.v",
+        "vulpi/docs/adr/0011-os-confinement.md"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows"
+      ],
+      "vulpi_status": "implemented",
+      "maturity_level": 4,
+      "priority": "P0",
+      "owning_repo": "vulpi",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "Landlock/Seccomp-BPF/setrlimit on Linux, Seatbelt sandbox-exec on macOS, and Win32 Job Objects on Windows enforced atomically on child spawn",
+        "confinement.capabilities IPC adapter probes active OS confinement primitives"
+      ],
+      "validation_evidence": "vulpi/plugins/confinement and sidecar/runner_* verified via unit tests and live sidecar confinement checks (PR #31, #34, #36)."
+    },
+    {
+      "id": "dx-json-schemas-migration",
+      "category": "cli_dx_scaffolding",
+      "feature": "Draft 2020-12 JSON Schemas (`vulpi schema`) and automated framework migrator (`vulpi migrate`)",
+      "competitor_support": {
+        "tauri": {
+          "status": "native",
+          "mechanism": "tauri.conf.json JSON Schema + tauri migrate (v1->v2)"
+        },
+        "electron": {
+          "status": "none",
+          "mechanism": "No unified manifest JSON Schema or cross-framework migrator"
+        },
+        "wails": {
+          "status": "none",
+          "mechanism": "No cross-framework migrator"
+        },
+        "neutralinojs": {
+          "status": "partial",
+          "mechanism": "neutralino.config.json schema"
+        },
+        "electrobun": {
+          "status": "none",
+          "mechanism": "TS config object without cross-framework migrator"
+        }
+      },
+      "evidence_source": [
+        "vulpi/schemas/v1/vulpi.config.schema.json",
+        "vulpi/schemas/v1/capabilities.schema.json",
+        "vulpi/cmd/vulpi/schema.v",
+        "vulpi/docs/SCHEMAS.md",
+        "vulpi/docs/migrations/"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows"
+      ],
+      "vulpi_status": "implemented",
+      "maturity_level": 4,
+      "priority": "P1",
+      "owning_repo": "vulpi",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "Four Draft 2020-12 v1 schemas embedded in vulpi CLI (`vulpi schema`) and validated by `vulpi check` and `conformance`",
+        "`vulpi migrate` and migration guides support Tauri, Electron, Wails, Neutralino, and Dez projects"
+      ],
+      "validation_evidence": "schemas/v1/*.schema.json pass Draft202012Validator.check_schema; cmd/vulpi/schema_test.v and conformance JSON Schema checks pass (PR #31, #37)."
+    },
+    {
+      "id": "plugin-desktop-utilities",
+      "category": "plugins_core",
+      "feature": "Non-reserved desktop utility plugins (opener, idle, paths, localhost, oauth, power, connectivity, printing, process_info)",
+      "competitor_support": {
+        "tauri": {
+          "status": "plugin",
+          "mechanism": "tauri-plugin-opener / localhost / positioner / process"
+        },
+        "electron": {
+          "status": "native",
+          "mechanism": "shell.openExternal / powerMonitor / app.getPath / net"
+        },
+        "wails": {
+          "status": "partial",
+          "mechanism": "Browser.OpenURL / Environment / Application"
+        },
+        "neutralinojs": {
+          "status": "partial",
+          "mechanism": "Neutralino.os.open / computer / server"
+        },
+        "electrobun": {
+          "status": "partial",
+          "mechanism": "Utils.openExternal / paths"
+        }
+      },
+      "evidence_source": [
+        "vulpi/plugins/opener/",
+        "vulpi/plugins/idle/",
+        "vulpi/plugins/paths/",
+        "vulpi/plugins/adapters/dez_adapters.v",
+        "js/README.md"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows"
+      ],
+      "vulpi_status": "implemented",
+      "maturity_level": 4,
+      "priority": "P1",
+      "owning_repo": "vulpi",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "All 9 non-reserved official plugins expose capability-checked IPC adapters and matching `@vulpi-apps/plugin-*` TS packages",
+        "process_info inspects self-process metrics only (never spawns child processes)"
+      ],
+      "validation_evidence": "Unit-tested in vulpi/plugins/* and adapters_test.v; TS packages tested in vulpi-apps/js (PR #25, #31, #36)."
     }
   ]
 }
