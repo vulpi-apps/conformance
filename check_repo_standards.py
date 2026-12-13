@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any
 
 
-PINNED_V_SHA = "60dc7622e6bc12996707172281b0e2dc8ee8445a"
+PINNED_V_SHA = "4446856e74ef128041009d756a0edbf8967a7130"
 ALLOWED_V_SHAS = (PINNED_V_SHA,)
 SHA_ACTION_RE = re.compile(
     r"uses:\s*([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/.+)?)@([0-9a-f]{40})\b"
