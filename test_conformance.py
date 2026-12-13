@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unit tests for vulpi-apps conformance matrix, version consistency, and standards checker."""
+"""Unit tests for vulpi-apps conformance matrix, version consistency, Track C boundary, and JSON Schemas."""
 
 from __future__ import annotations
 
@@ -10,6 +10,62 @@ from pathlib import Path
 
 import check
 import check_repo_standards
+
+VULPI_SCHEMAS_DIR = (
+    Path(__file__).resolve().parent.parent / "vulpi" / "schemas" / "v1"
+)
+
+
+def _create_minimal_npm_repo(root: Path) -> None:
+    root.mkdir(parents=True, exist_ok=True)
+    (root / "package.json").write_text(
+        json.dumps({"name": "@vulpi-apps/monorepo", "private": True}),
+        encoding="utf-8",
+    )
+    (root / "README.md").write_text(
+        "# Vulpi JS\nMonorepo README description.\n", encoding="utf-8"
+    )
+    (root / "LICENSE").write_text("MIT License\n", encoding="utf-8")
+
+
+def _create_thin_track_c_pkg(
+    pkg_dir: Path,
+    *,
+    name: str,
+    deps: dict[str, str] | None = None,
+    co_attributed: bool = True,
+    extra_file: tuple[str, str] | None = None,
+    scripts: dict[str, str] | None = None,
+) -> None:
+    (pkg_dir / "src").mkdir(parents=True, exist_ok=True)
+    desc = (
+        f"Thin TypeScript IPC client (delegates to @medvednikov's V module)"
+        if co_attributed
+        else "Standalone TypeScript plugin"
+    )
+    pkg_obj: dict[str, object] = {
+        "name": f"@vulpi-apps/{name}",
+        "version": "0.14.2",
+        "description": desc,
+        "dependencies": deps if deps is not None else {"@vulpi-apps/api": "0.14.2"},
+    }
+    if scripts is not None:
+        pkg_obj["scripts"] = scripts
+    (pkg_dir / "package.json").write_text(json.dumps(pkg_obj), encoding="utf-8")
+    (pkg_dir / "README.md").write_text(
+        f"# @vulpi-apps/{name}\n"
+        + ("Co-attributed to @medvednikov.\n" if co_attributed else "No attribution.\n"),
+        encoding="utf-8",
+    )
+    (pkg_dir / "src" / "index.ts").write_text(
+        "import { invoke } from '@vulpi-apps/api';\nexport const ping = () => invoke('ok');\n",
+        encoding="utf-8",
+    )
+    if extra_file is not None:
+        rel, content = extra_file
+        target = pkg_dir / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(content, encoding="utf-8")
 
 
 class ConformanceTests(unittest.TestCase):
@@ -35,11 +91,9 @@ class ConformanceTests(unittest.TestCase):
         schema_path = base_dir / "competitive-matrix.schema.json"
         matrix = json.loads((base_dir / "competitive-matrix.json").read_text(encoding="utf-8"))
 
-        # Duplicate ID
         dup_matrix = json.loads(json.dumps(matrix))
         dup_matrix["features"].append(dict(dup_matrix["features"][0]))
 
-        # Reassigned reserved boundary
         bad_owner = json.loads(json.dumps(matrix))
         for feat in bad_owner["features"]:
             if feat["id"] == "native-system-tray":
@@ -57,69 +111,206 @@ class ConformanceTests(unittest.TestCase):
             self.assertTrue(any("medvednikov_reserved" in f for f in owner_failures))
 
     def test_extract_vulpi_version_supports_vmod_version_v_and_legacy_cli(self) -> None:
-        # Legacy cli.v + matching v.mod
         ver, errs = check.extract_vulpi_version(
-            vmod_text="Module {\n\tname: 'vulpi'\n\tversion: '0.13.0'\n}\n",
-            cli_text="pub fn info_text() string { return 'version: 0.13.0\\n' }\n",
+            vmod_text="Module {\n\tname: 'vulpi'\n\tversion: '0.15.0'\n}\n",
+            cli_text="pub fn info_text() string { return 'version: 0.15.0\\n' }\n",
         )
         self.assertEqual(errs, [])
-        self.assertEqual(ver, "0.13.0")
+        self.assertEqual(ver, "0.15.0")
 
-        # Single-source version.v + v.mod where cli.v uses interpolation
         ver2, errs2 = check.extract_vulpi_version(
-            vmod_text="Module {\n\tname: 'vulpi'\n\tversion: '0.14.0'\n}\n",
-            version_v_text="module main\npub const vulpi_version = '0.14.0'\n",
+            vmod_text="Module {\n\tname: 'vulpi'\n\tversion: '0.15.0'\n}\n",
+            version_v_text="module main\npub const vulpi_version = '0.15.0'\n",
             cli_text="pub fn info_text() string { return 'version: ${vulpi_version}\\n' }\n",
         )
         self.assertEqual(errs2, [])
-        self.assertEqual(ver2, "0.14.0")
+        self.assertEqual(ver2, "0.15.0")
 
-        # Drift between v.mod and version.v must fail
         ver3, errs3 = check.extract_vulpi_version(
-            vmod_text="Module {\n\tversion: '0.13.0'\n}\n",
-            version_v_text="pub const version = '0.14.0'\n",
+            vmod_text="Module {\n\tversion: '0.14.0'\n}\n",
+            version_v_text="pub const version = '0.15.0'\n",
         )
         self.assertIsNone(ver3)
         self.assertTrue(any("mismatched version constants" in e for e in errs3))
 
     def test_validate_website_release_links_legacy_and_astro(self) -> None:
         errs_ok = check.validate_website_release_links(
-            "v0.13.0",
-            website_files={"index.html": '<a href="https://github.com/vulpi-apps/vulpi/releases/tag/v0.13.0">v0.13.0</a>'},
+            "v0.15.0",
+            website_files={
+                "index.html": '<a href="https://github.com/vulpi-apps/vulpi/releases/tag/v0.15.0">v0.15.0</a>'
+            },
         )
         self.assertEqual(errs_ok, [])
 
         errs_astro = check.validate_website_release_links(
-            "v0.13.0",
-            website_files={"src/data/releases.json": '{"latestTag": "v0.13.0"}'},
-            pages_files={"index.html": '<meta http-equiv="refresh" content="0;url=https://vulpi-apps.github.io/">'},
+            "v0.15.0",
+            website_files={"src/data/releases.json": '{"latestTag": "v0.15.0"}'},
+            pages_files={
+                "index.html": '<meta http-equiv="refresh" content="0;url=https://vulpi-apps.github.io/">'
+            },
         )
         self.assertEqual(errs_astro, [])
 
         errs_bad = check.validate_website_release_links(
-            "v0.14.0",
-            website_files={"index.html": '<a href="https://github.com/vulpi-apps/vulpi/releases/tag/v0.13.0">v0.13.0</a>'},
+            "v0.15.0",
+            website_files={
+                "index.html": '<a href="https://github.com/vulpi-apps/vulpi/releases/tag/v0.13.0">v0.13.0</a>'
+            },
         )
-        self.assertTrue(any("does not link latest release v0.14.0" in e for e in errs_bad))
+        self.assertTrue(any("does not link latest release v0.15.0" in e for e in errs_bad))
 
-    def test_repo_standards_detects_reserved_plugin_boundary_violation(self) -> None:
+    def test_repo_standards_allows_merged_sidecar_sql_and_rejects_competing_vulpi_plugin(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "vulpi"
-            (root / "plugins" / "tray").mkdir(parents=True)
+            (root / "plugins" / "sidecar").mkdir(parents=True)
+            (root / "plugins" / "sql").mkdir(parents=True)
+            (root / "schemas" / "v1").mkdir(parents=True)
             (root / "bin").mkdir(parents=True)
             (root / "bin" / "test").write_text("#!/bin/sh\n", encoding="utf-8")
             (root / "bin" / "test").chmod(0o755)
             (root / "v.mod").write_text(
-                "Module {\n\tname: 'vulpi'\n\tversion: '0.13.0'\n\tdescription: 'Vulpi'\n\tlicense: 'MIT'\n}\n",
+                "Module {\n\tname: 'vulpi'\n\tversion: '0.15.0'\n\tdescription: 'Vulpi'\n\tlicense: 'MIT'\n}\n",
                 encoding="utf-8",
             )
             (root / "LICENSE").write_text("MIT License\n", encoding="utf-8")
             (root / "README.md").write_text("# Vulpi\nLong enough description.\n", encoding="utf-8")
-            rep = check_repo_standards.audit_repo(root, repo_name="vulpi", repo_type="vulpi-core")
-            boundary_check = next(
-                c for c in rep.checks if c.id == "3.0-reserved-capability-boundary"
+
+            rep_ok = check_repo_standards.audit_repo(
+                root, repo_name="vulpi", repo_type="vulpi-core"
             )
-            self.assertEqual(boundary_check.status, "FAIL")
+            b_ok = next(
+                c for c in rep_ok.checks if c.id == "3.0-reserved-capability-boundary"
+            )
+            self.assertEqual(b_ok.status, "PASS")
+            dirs_ok = next(c for c in rep_ok.checks if c.id == "1.2-known-top-dirs")
+            self.assertEqual(dirs_ok.status, "PASS")
+
+            (root / "plugins" / "tray").mkdir(parents=True)
+            rep_bad = check_repo_standards.audit_repo(
+                root, repo_name="vulpi", repo_type="vulpi-core"
+            )
+            b_bad = next(
+                c for c in rep_bad.checks if c.id == "3.0-reserved-capability-boundary"
+            )
+            self.assertEqual(b_bad.status, "FAIL")
+
+    def test_track_c_thin_adapter_boundary_accepts_thin_and_rejects_non_thin_or_unauthorized(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            js_ok = Path(tmp) / "js-ok"
+            _create_minimal_npm_repo(js_ok)
+            for name in ("plugin-menu", "plugin-dialog", "plugin-notification", "plugin-sidecar"):
+                _create_thin_track_c_pkg(js_ok / "packages" / name, name=name)
+
+            rep_ok = check_repo_standards.audit_repo(
+                js_ok, repo_name="js", repo_type="npm-sdk"
+            )
+            c_ok = next(c for c in rep_ok.checks if c.id == "3.0-reserved-npm-boundary")
+            self.assertEqual(c_ok.status, "PASS", c_ok.detail)
+
+            # Reject unauthorized competing slug (e.g., plugin-tray, plugin-sql)
+            for bad_slug in ("plugin-tray", "plugin-sql", "plugin-autostart", "plugin-shortcuts"):
+                js_unauth = Path(tmp) / f"js-{bad_slug}"
+                _create_minimal_npm_repo(js_unauth)
+                _create_thin_track_c_pkg(
+                    js_unauth / "packages" / bad_slug, name=bad_slug
+                )
+                rep = check_repo_standards.audit_repo(
+                    js_unauth, repo_name="js", repo_type="npm-sdk"
+                )
+                chk = next(c for c in rep.checks if c.id == "3.0-reserved-npm-boundary")
+                self.assertEqual(chk.status, "FAIL", f"Expected FAIL for {bad_slug}")
+
+            # Reject authorized Track C slug when non-thin (extra deps, missing co-attribution, native code, or postinstall)
+            for label, kwargs in [
+                ("extra-dep", {"deps": {"@vulpi-apps/api": "0.14.2", "node-ffi-napi": "1.0.0"}}),
+                ("no-attr", {"co_attributed": False}),
+                ("native-v", {"extra_file": ("src/native.v", "module tray\n")}),
+                ("postinstall", {"scripts": {"postinstall": "node install.js"}}),
+            ]:
+                js_bad = Path(tmp) / f"js-{label}"
+                _create_minimal_npm_repo(js_bad)
+                _create_thin_track_c_pkg(
+                    js_bad / "packages" / "plugin-menu", name="plugin-menu", **kwargs
+                )
+                rep = check_repo_standards.audit_repo(
+                    js_bad, repo_name="js", repo_type="npm-sdk"
+                )
+                chk = next(c for c in rep.checks if c.id == "3.0-reserved-npm-boundary")
+                self.assertEqual(chk.status, "FAIL", f"Expected FAIL for {label}")
+
+    def test_json_schema_conformance_validates_configs_and_capabilities(self) -> None:
+        if not VULPI_SCHEMAS_DIR.exists():
+            self.skipTest("local vulpi/schemas/v1 not present")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            good_repo = Path(tmp) / "examples-good"
+            (good_repo / "capabilities").mkdir(parents=True)
+            (good_repo / "README.md").write_text("# Examples\nSample apps.\n", encoding="utf-8")
+            (good_repo / "LICENSE").write_text("MIT License\n", encoding="utf-8")
+            (good_repo / "vulpi.config.json").write_text(
+                json.dumps(
+                    {
+                        "$schema": "https://vulpi-apps.github.io/schemas/v1/vulpi.config.schema.json",
+                        "id": "dev.vulpi.sample",
+                        "name": "sample",
+                        "version": "0.15.0",
+                        "entry": "main.v",
+                    }
+                ),
+                encoding="utf-8",
+            )
+            (good_repo / "capabilities" / "default.json").write_text(
+                json.dumps(
+                    {
+                        "$schema": "https://vulpi-apps.github.io/schemas/v1/capabilities.schema.json",
+                        "app_id": "dev.vulpi.sample",
+                        "allow": [{"window": "main", "command": "os.info"}],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            rep_good = check_repo_standards.audit_repo(
+                good_repo,
+                repo_name="examples",
+                repo_type="examples",
+                schemas_dir=VULPI_SCHEMAS_DIR,
+            )
+            self.assertEqual(rep_good.summary["FAIL"], 0, rep_good.checks)
+            self.assertEqual(rep_good.summary["WARN"], 0, rep_good.checks)
+
+            # Invalid property & wrong $schema must FAIL
+            bad_repo = Path(tmp) / "examples-bad"
+            (bad_repo / "capabilities").mkdir(parents=True)
+            (bad_repo / "README.md").write_text("# Examples\nSample apps.\n", encoding="utf-8")
+            (bad_repo / "LICENSE").write_text("MIT License\n", encoding="utf-8")
+            (bad_repo / "vulpi.config.json").write_text(
+                json.dumps(
+                    {
+                        "$schema": "https://example.com/wrong.schema.json",
+                        "id": "dev.vulpi.bad",
+                        "unknownField": True,
+                    }
+                ),
+                encoding="utf-8",
+            )
+            (bad_repo / "capabilities" / "default.json").write_text(
+                json.dumps(
+                    {
+                        "allow": [{"window": "main", "command": "fs.read", "effect": "invalid_effect"}]
+                    }
+                ),
+                encoding="utf-8",
+            )
+            rep_bad = check_repo_standards.audit_repo(
+                bad_repo,
+                repo_name="examples",
+                repo_type="examples",
+                schemas_dir=VULPI_SCHEMAS_DIR,
+            )
+            valid_chk = next(
+                c for c in rep_bad.checks if c.id == "4.0-json-schemas-valid"
+            )
+            self.assertEqual(valid_chk.status, "FAIL")
 
 
 if __name__ == "__main__":
