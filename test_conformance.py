@@ -312,6 +312,38 @@ class ConformanceTests(unittest.TestCase):
             )
             self.assertEqual(valid_chk.status, "FAIL")
 
+    def test_benchmarks_tauri_capabilities_fixture_excluded_from_vulpi_schema_check(self) -> None:
+        if not VULPI_SCHEMAS_DIR.exists():
+            self.skipTest("local vulpi/schemas/v1 not present")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            bench_repo = Path(tmp) / "benchmarks"
+            (bench_repo / "apps" / "tauri" / "capabilities").mkdir(parents=True)
+            (bench_repo / "README.md").write_text("# Benchmarks\nBenchmark harness.\n", encoding="utf-8")
+            (bench_repo / "LICENSE").write_text("MIT License\n", encoding="utf-8")
+            (bench_repo / "bench.py").write_text("#!/usr/bin/env python3\n", encoding="utf-8")
+            # Tauri v2 capability JSON uses identifier/windows/permissions, not Vulpi's capabilities schema.
+            (bench_repo / "apps" / "tauri" / "capabilities" / "default.json").write_text(
+                json.dumps(
+                    {
+                        "identifier": "default",
+                        "description": "Default capability for the Tauri benchmark window",
+                        "windows": ["main"],
+                        "permissions": ["core:default"],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            rep = check_repo_standards.audit_repo(
+                bench_repo,
+                repo_name="benchmarks",
+                repo_type="benchmarks",
+                schemas_dir=VULPI_SCHEMAS_DIR,
+            )
+            self.assertEqual(rep.summary["FAIL"], 0, rep.checks)
+            self.assertEqual(rep.summary["WARN"], 0, rep.checks)
+            self.assertFalse(any(c.id == "4.0-json-schemas-valid" for c in rep.checks))
+
 
 if __name__ == "__main__":
     unittest.main()

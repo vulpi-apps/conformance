@@ -413,6 +413,12 @@ def check_json_schemas(
             for part in p.parts
         ):
             continue
+        rel_parts = p.relative_to(root).parts
+        # Competitor fixtures (e.g. benchmarks/apps/tauri/capabilities/default.json) use Tauri v2 schemas, not Vulpi.
+        if "src-tauri" in rel_parts or (
+            report.repo_type == "benchmarks" and "tauri" in rel_parts
+        ):
+            continue
         if p.name == "vulpi.config.json":
             config_files.append((p, "vulpi.config.schema.json"))
         elif p.name == "vulpi.capabilities.json" or (
