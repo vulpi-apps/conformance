@@ -194,7 +194,16 @@ def validate_competitive_matrix(
         failures.append("conformance: maturity_scale must contain exact keys '1'..'10'")
 
     baselines = matrix.get("competitor_baselines", {})
-    expected_competitors = {"tauri", "electron", "wails", "neutralinojs", "electrobun"}
+    expected_competitors = {
+        "tauri",
+        "electron",
+        "wails",
+        "neutralinojs",
+        "electrobun",
+        "capacitor",
+        "react_native",
+        "flutter",
+    }
     if set(baselines.keys()) != expected_competitors:
         failures.append(
             f"conformance: competitor_baselines keys mismatch: {sorted(baselines.keys())}"

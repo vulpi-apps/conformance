@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-12-13T02:20:00Z",
+  "generated_at": "2026-12-16T15:20:00Z",
   "maturity_scale": {
     "1": "Not started",
     "2": "Designed",
@@ -65,6 +65,39 @@
       "commit": "ee5c34b1a297",
       "license": "MIT",
       "core_language": "Bun (TS) + Zig + ObjC/C++"
+    },
+    "capacitor": {
+      "repo": "ionic-team/capacitor",
+      "related_repos": [
+        "ionic-team/capacitor-plugins",
+        "ionic-team/capacitor-assets"
+      ],
+      "version": "9.2.0",
+      "commit": "3b5896e0b3eb",
+      "license": "MIT",
+      "core_language": "TypeScript / Swift / Kotlin"
+    },
+    "react_native": {
+      "repo": "facebook/react-native",
+      "related_repos": [
+        "react-native-community/cli",
+        "expo/expo",
+        "react-native-webview/react-native-webview"
+      ],
+      "version": "v0.89.1",
+      "commit": "83347d9dad0e",
+      "license": "MIT",
+      "core_language": "JS/TS + Java/Kotlin + ObjC/C++"
+    },
+    "flutter": {
+      "repo": "flutter/flutter",
+      "related_repos": [
+        "flutter/packages"
+      ],
+      "version": "stable",
+      "commit": "493b58a7f990",
+      "license": "BSD-3-Clause",
+      "core_language": "Dart / C++"
     }
   },
   "related_reference_platforms": [
@@ -83,14 +116,6 @@
       "commit": "148aa70c7f1d",
       "license": "BSD-3-Clause",
       "relevance": "Optional future managed Chromium backend target (ADR-0002)."
-    },
-    {
-      "name": "Capacitor",
-      "repo": "ionic-team/capacitor",
-      "version": "9.2.0",
-      "commit": "3b5896e0b3eb",
-      "license": "MIT",
-      "relevance": "Mobile WebView bridge architecture reference for ADR-0009."
     },
     {
       "name": "Fyne",
@@ -142,6 +167,18 @@
         "electrobun": {
           "status": "native",
           "mechanism": "Bun main process + Zig/C++ native core"
+        },
+        "capacitor": {
+          "status": "partial",
+          "mechanism": "WebView bridge in Swift/Kotlin + JS runtime"
+        },
+        "react_native": {
+          "status": "partial",
+          "mechanism": "Hermes/JSC JS runtime + C++/Java/ObjC native modules"
+        },
+        "flutter": {
+          "status": "native",
+          "mechanism": "Dart AOT + C++ Impeller/Skia engine"
         }
       },
       "evidence_source": [
@@ -190,6 +227,18 @@
         "electrobun": {
           "status": "native",
           "mechanism": "Application events + exit-on-last-window-closed"
+        },
+        "capacitor": {
+          "status": "plugin",
+          "mechanism": "@capacitor/app appStateChange/pause/resume"
+        },
+        "react_native": {
+          "status": "native",
+          "mechanism": "AppState active/background/inactive"
+        },
+        "flutter": {
+          "status": "native",
+          "mechanism": "WidgetsBindingObserver AppLifecycleState"
         }
       },
       "evidence_source": [
@@ -239,6 +288,18 @@
         "electrobun": {
           "status": "partial",
           "mechanism": "Native test harness in shared/*.test.ts"
+        },
+        "capacitor": {
+          "status": "none",
+          "mechanism": "Requires mobile WebView / browser host"
+        },
+        "react_native": {
+          "status": "partial",
+          "mechanism": "Jest JS runtime test mocks"
+        },
+        "flutter": {
+          "status": "native",
+          "mechanism": "flutter test headless widget/engine harness"
         }
       },
       "evidence_source": [
@@ -286,6 +347,18 @@
         "electrobun": {
           "status": "native",
           "mechanism": "Multiple BrowserWindow + <electrobun-webview> tags"
+        },
+        "capacitor": {
+          "status": "none",
+          "mechanism": "Single mobile WebView (desktop via community Electron)"
+        },
+        "react_native": {
+          "status": "partial",
+          "mechanism": "Community macOS/Windows multi-window"
+        },
+        "flutter": {
+          "status": "partial",
+          "mechanism": "Experimental multi-window (desktop plugins)"
         }
       },
       "evidence_source": [
@@ -334,6 +407,18 @@
         "electrobun": {
           "status": "native",
           "mechanism": "WebKitGTK native C++ shim + optional CEF"
+        },
+        "capacitor": {
+          "status": "third_party",
+          "mechanism": "Capacitor Community Electron only"
+        },
+        "react_native": {
+          "status": "none",
+          "mechanism": "No official Linux WebKitGTK target"
+        },
+        "flutter": {
+          "status": "none",
+          "mechanism": "Uses GTK + Impeller/Skia canvas (webview via community plugins)"
         }
       },
       "evidence_source": [
@@ -380,6 +465,18 @@
         "electrobun": {
           "status": "native",
           "mechanism": "WKWebView ObjC++ native layer"
+        },
+        "capacitor": {
+          "status": "third_party",
+          "mechanism": "Capacitor Community Electron on desktop"
+        },
+        "react_native": {
+          "status": "third_party",
+          "mechanism": "react-native-webview on macOS"
+        },
+        "flutter": {
+          "status": "plugin",
+          "mechanism": "webview_flutter_wkwebview"
         }
       },
       "evidence_source": [
@@ -426,6 +523,18 @@
         "electrobun": {
           "status": "native",
           "mechanism": "WebView2 C++ native layer + installer bootstrap"
+        },
+        "capacitor": {
+          "status": "third_party",
+          "mechanism": "Capacitor Community Electron on desktop"
+        },
+        "react_native": {
+          "status": "third_party",
+          "mechanism": "react-native-webview on Windows"
+        },
+        "flutter": {
+          "status": "third_party",
+          "mechanism": "webview_windows community plugin"
         }
       },
       "evidence_source": [
@@ -472,6 +581,18 @@
         "electrobun": {
           "status": "native",
           "mechanism": "bundleCEF build flag + pinned CEF"
+        },
+        "capacitor": {
+          "status": "third_party",
+          "mechanism": "Capacitor Community Electron"
+        },
+        "react_native": {
+          "status": "none",
+          "mechanism": "Native views (no bundled Chromium)"
+        },
+        "flutter": {
+          "status": "none",
+          "mechanism": "Impeller/Skia canvas renderer"
         }
       },
       "evidence_source": [
@@ -519,27 +640,42 @@
         "electrobun": {
           "status": "none",
           "mechanism": "Desktop only"
+        },
+        "capacitor": {
+          "status": "native",
+          "mechanism": "First-class Android WebView + iOS WKWebView"
+        },
+        "react_native": {
+          "status": "third_party",
+          "mechanism": "react-native-webview (native views by default)"
+        },
+        "flutter": {
+          "status": "plugin",
+          "mechanism": "webview_flutter (Android WebView + iOS WKWebView)"
         }
       },
       "evidence_source": [
-        "vulpi/docs/adr/0009-mobile-android-ios.md",
-        "vulpi/STATUS.md",
-        "https://github.com/ionic-team/capacitor"
+        "vulpi/webview/webview_android.v",
+        "vulpi/webview/webview_android_jni.c",
+        "vulpi/webview/webview_ios.v",
+        "vulpi/webview/webview_ios_shim.m",
+        "vulpi/platform/mobile.v",
+        "examples/mobile-probe/"
       ],
       "platform_applicability": [
         "android",
         "ios"
       ],
-      "vulpi_status": "designed",
-      "maturity_level": 2,
-      "priority": "P2",
+      "vulpi_status": "implemented",
+      "maturity_level": 4,
+      "priority": "P0",
       "owning_repo": "vulpi",
       "owner_boundary": "core_team",
       "acceptance_criteria": [
-        "Platform enum & SPIKE contracts documented per ADR-0009 (no runtime/IPC/capability fork)",
-        "iOS bridge-reuse or Android codegen probe verified where CI SDK/NDK toolchains exist"
+        "Android android.webkit.WebView JNI backend with per-view frame_token sealing and shouldInterceptRequest(vulpi://) compiles and passes CI",
+        "iOS UIKit + WKWebView backend with WKScriptMessageHandlerWithReply and WKURLSchemeHandler boots in headless simctl CI"
       ],
-      "validation_evidence": "ADR-0009 probe verified v -os android/ios C emission (2026-12-12); no NDK/Xcode locally, level 2 design only."
+      "validation_evidence": "v0.17.1: Android JNI APK (mobile-android CI) and iOS WKWebView simulator probe (mobile-ios CI on macos-26) verified at L4."
     },
     {
       "id": "webview-custom-protocol-assets",
@@ -565,6 +701,18 @@
         "electrobun": {
           "status": "native",
           "mechanism": "views:// custom protocol scheme"
+        },
+        "capacitor": {
+          "status": "native",
+          "mechanism": "capacitor:// / http://localhost WebViewAssetLoader"
+        },
+        "react_native": {
+          "status": "partial",
+          "mechanism": "Metro bundle / AssetManager"
+        },
+        "flutter": {
+          "status": "native",
+          "mechanism": "rootBundle asset loader"
         }
       },
       "evidence_source": [
@@ -613,6 +761,18 @@
         "electrobun": {
           "status": "native",
           "mechanism": "bundleWGPU + <electrobun-wgpu> custom element"
+        },
+        "capacitor": {
+          "status": "none",
+          "mechanism": "WebView WebGL only"
+        },
+        "react_native": {
+          "status": "third_party",
+          "mechanism": "react-native-skia / Expo GL"
+        },
+        "flutter": {
+          "status": "native",
+          "mechanism": "Impeller / Skia + FragmentProgram shaders"
         }
       },
       "evidence_source": [
@@ -658,6 +818,18 @@
         "electrobun": {
           "status": "native",
           "mechanism": "Typed schema RPC between Bun and Webview"
+        },
+        "capacitor": {
+          "status": "native",
+          "mechanism": "registerPlugin() + Capacitor.Plugins"
+        },
+        "react_native": {
+          "status": "native",
+          "mechanism": "TurboModules JSI typed specs"
+        },
+        "flutter": {
+          "status": "native",
+          "mechanism": "Pigeon / MethodChannel"
         }
       },
       "evidence_source": [
@@ -706,6 +878,18 @@
         "electrobun": {
           "status": "native",
           "mechanism": "Typed RPC messages / preload events"
+        },
+        "capacitor": {
+          "status": "native",
+          "mechanism": "notifyListeners() + addListener()"
+        },
+        "react_native": {
+          "status": "native",
+          "mechanism": "NativeEventEmitter / RCTEventEmitter"
+        },
+        "flutter": {
+          "status": "native",
+          "mechanism": "EventChannel / BasicMessageChannel"
         }
       },
       "evidence_source": [
@@ -754,6 +938,18 @@
         "electrobun": {
           "status": "partial",
           "mechanism": "Typed RPC streaming handlers"
+        },
+        "capacitor": {
+          "status": "partial",
+          "mechanism": "Plugin callback keepAlive streams"
+        },
+        "react_native": {
+          "status": "partial",
+          "mechanism": "EventEmitter / JSI callbacks"
+        },
+        "flutter": {
+          "status": "native",
+          "mechanism": "EventChannel Dart Stream"
         }
       },
       "evidence_source": [
@@ -803,6 +999,18 @@
         "electrobun": {
           "status": "native",
           "mechanism": "Shared TypeScript RPCSchema type inference"
+        },
+        "capacitor": {
+          "status": "partial",
+          "mechanism": "Manual TS plugin interfaces + docgen"
+        },
+        "react_native": {
+          "status": "native",
+          "mechanism": "React Native Codegen (TS/Flow -> C++/Java/ObjC)"
+        },
+        "flutter": {
+          "status": "plugin",
+          "mechanism": "pigeon (Dart -> Swift/Kotlin/C++)"
         }
       },
       "evidence_source": [
@@ -851,6 +1059,18 @@
         "electrobun": {
           "status": "native",
           "mechanism": "JSON + binary transport"
+        },
+        "capacitor": {
+          "status": "partial",
+          "mechanism": "Base64 / WebViewAssetLoader binary"
+        },
+        "react_native": {
+          "status": "native",
+          "mechanism": "JSI ArrayBuffer zero-copy"
+        },
+        "flutter": {
+          "status": "native",
+          "mechanism": "ByteData / StandardMessageCodec"
         }
       },
       "evidence_source": [
@@ -900,6 +1120,18 @@
         "electrobun": {
           "status": "partial",
           "mechanism": "Process isolation + navigation_rules; no ACL manifest"
+        },
+        "capacitor": {
+          "status": "partial",
+          "mechanism": "allowNavigation + OS permissions only"
+        },
+        "react_native": {
+          "status": "none",
+          "mechanism": "OS runtime permissions only (no per-command ACL)"
+        },
+        "flutter": {
+          "status": "none",
+          "mechanism": "OS runtime permissions only (no per-command ACL)"
         }
       },
       "evidence_source": [
@@ -951,6 +1183,18 @@
         "electrobun": {
           "status": "native",
           "mechanism": "navigation_rules.zig + hostSocketLimits"
+        },
+        "capacitor": {
+          "status": "partial",
+          "mechanism": "WebView origin + allowNavigation"
+        },
+        "react_native": {
+          "status": "none",
+          "mechanism": "Single JS VM (no DOM iframe origin boundary)"
+        },
+        "flutter": {
+          "status": "none",
+          "mechanism": "Native Dart isolate (no DOM origin boundary)"
         }
       },
       "evidence_source": [
@@ -999,6 +1243,18 @@
         "electrobun": {
           "status": "none",
           "mechanism": "Standard Bun fs APIs"
+        },
+        "capacitor": {
+          "status": "plugin",
+          "mechanism": "@capacitor/filesystem Directory enums"
+        },
+        "react_native": {
+          "status": "third_party",
+          "mechanism": "react-native-fs / expo-file-system"
+        },
+        "flutter": {
+          "status": "plugin",
+          "mechanism": "path_provider + dart:io File"
         }
       },
       "evidence_source": [
@@ -1047,6 +1303,18 @@
         "electrobun": {
           "status": "native",
           "mechanism": "navigation_rules.zig + webviewTagNavigation"
+        },
+        "capacitor": {
+          "status": "native",
+          "mechanism": "server.allowNavigation + WebView navigation delegate"
+        },
+        "react_native": {
+          "status": "none",
+          "mechanism": "OS intent/ATS allowlists only"
+        },
+        "flutter": {
+          "status": "none",
+          "mechanism": "OS ATS / network_security_config only"
         }
       },
       "evidence_source": [
@@ -1094,6 +1362,18 @@
         "electrobun": {
           "status": "partial",
           "mechanism": "Native devkit manifest"
+        },
+        "capacitor": {
+          "status": "native",
+          "mechanism": "@CapacitorPlugin / CAPBridgedPlugin registry"
+        },
+        "react_native": {
+          "status": "native",
+          "mechanism": "TurboModuleRegistry + autolinking"
+        },
+        "flutter": {
+          "status": "native",
+          "mechanism": "pubspec.yaml flutter.plugin registration"
         }
       },
       "evidence_source": [
@@ -1140,6 +1420,18 @@
         "electrobun": {
           "status": "native",
           "mechanism": "Bun fs"
+        },
+        "capacitor": {
+          "status": "plugin",
+          "mechanism": "@capacitor/filesystem"
+        },
+        "react_native": {
+          "status": "third_party",
+          "mechanism": "expo-file-system / react-native-fs"
+        },
+        "flutter": {
+          "status": "plugin",
+          "mechanism": "path_provider + dart:io"
         }
       },
       "evidence_source": [
@@ -1188,6 +1480,18 @@
         "electrobun": {
           "status": "native",
           "mechanism": "Bun fetch in main process"
+        },
+        "capacitor": {
+          "status": "native",
+          "mechanism": "CapacitorHttp native bridge"
+        },
+        "react_native": {
+          "status": "native",
+          "mechanism": "fetch / XMLHttpRequest (NSURLSession/OkHttp)"
+        },
+        "flutter": {
+          "status": "plugin",
+          "mechanism": "dart:io HttpClient / package:http"
         }
       },
       "evidence_source": [
@@ -1236,6 +1540,18 @@
         "electrobun": {
           "status": "native",
           "mechanism": "Console forwarding + insights"
+        },
+        "capacitor": {
+          "status": "partial",
+          "mechanism": "WebView console forwarding"
+        },
+        "react_native": {
+          "status": "native",
+          "mechanism": "console -> LogBox / Metro"
+        },
+        "flutter": {
+          "status": "native",
+          "mechanism": "dart:developer log / debugPrint"
         }
       },
       "evidence_source": [
@@ -1284,6 +1600,18 @@
         "electrobun": {
           "status": "native",
           "mechanism": "Bun os / process"
+        },
+        "capacitor": {
+          "status": "plugin",
+          "mechanism": "@capacitor/device"
+        },
+        "react_native": {
+          "status": "partial",
+          "mechanism": "Platform.OS + react-native-device-info"
+        },
+        "flutter": {
+          "status": "partial",
+          "mechanism": "dart:io Platform + device_info_plus"
         }
       },
       "evidence_source": [
@@ -1332,6 +1660,18 @@
         "electrobun": {
           "status": "native",
           "mechanism": "Bun FS / SQLite"
+        },
+        "capacitor": {
+          "status": "plugin",
+          "mechanism": "@capacitor/preferences"
+        },
+        "react_native": {
+          "status": "third_party",
+          "mechanism": "@react-native-async-storage/async-storage"
+        },
+        "flutter": {
+          "status": "plugin",
+          "mechanism": "shared_preferences"
         }
       },
       "evidence_source": [
@@ -1380,6 +1720,18 @@
         "electrobun": {
           "status": "partial",
           "mechanism": "Intl / OS locale"
+        },
+        "capacitor": {
+          "status": "plugin",
+          "mechanism": "@capacitor/device getLanguageCode()"
+        },
+        "react_native": {
+          "status": "third_party",
+          "mechanism": "react-native-localize / expo-localization"
+        },
+        "flutter": {
+          "status": "native",
+          "mechanism": "PlatformDispatcher.locale + flutter_localizations"
         }
       },
       "evidence_source": [
@@ -1427,6 +1779,18 @@
         "electrobun": {
           "status": "native",
           "mechanism": "electrobun + electrobun/view npm packages"
+        },
+        "capacitor": {
+          "status": "native",
+          "mechanism": "@capacitor/core + @capacitor/* npm packages"
+        },
+        "react_native": {
+          "status": "native",
+          "mechanism": "react-native + Expo npm ecosystem"
+        },
+        "flutter": {
+          "status": "none",
+          "mechanism": "Dart pub.dev ecosystem (non-npm)"
         }
       },
       "evidence_source": [
@@ -1476,6 +1840,18 @@
         "electrobun": {
           "status": "native",
           "mechanism": "Tray class (native macOS/Win/Linux)"
+        },
+        "capacitor": {
+          "status": "none",
+          "mechanism": "Mobile-focused (no desktop system tray)"
+        },
+        "react_native": {
+          "status": "third_party",
+          "mechanism": "Community desktop tray modules"
+        },
+        "flutter": {
+          "status": "third_party",
+          "mechanism": "tray_manager (pub.dev)"
         }
       },
       "evidence_source": [
@@ -1523,6 +1899,18 @@
         "electrobun": {
           "status": "native",
           "mechanism": "ApplicationMenu + ContextMenu"
+        },
+        "capacitor": {
+          "status": "none",
+          "mechanism": "Mobile WebView (no desktop menu bar)"
+        },
+        "react_native": {
+          "status": "third_party",
+          "mechanism": "Community desktop menu modules"
+        },
+        "flutter": {
+          "status": "native",
+          "mechanism": "PlatformMenuBar (macOS/desktop)"
         }
       },
       "evidence_source": [
@@ -1570,6 +1958,18 @@
         "electrobun": {
           "status": "native",
           "mechanism": "Utils.openFileDialog / showMessageBox"
+        },
+        "capacitor": {
+          "status": "plugin",
+          "mechanism": "@capacitor/dialog"
+        },
+        "react_native": {
+          "status": "native",
+          "mechanism": "Alert.alert + community file pickers"
+        },
+        "flutter": {
+          "status": "native",
+          "mechanism": "showDialog + file_picker"
         }
       },
       "evidence_source": [
@@ -1619,6 +2019,18 @@
         "electrobun": {
           "status": "native",
           "mechanism": "Utils.clipboardWriteText / clipboardReadText"
+        },
+        "capacitor": {
+          "status": "plugin",
+          "mechanism": "@capacitor/clipboard"
+        },
+        "react_native": {
+          "status": "third_party",
+          "mechanism": "@react-native-clipboard/clipboard"
+        },
+        "flutter": {
+          "status": "native",
+          "mechanism": "Clipboard.setData / getData"
         }
       },
       "evidence_source": [
@@ -1668,6 +2080,18 @@
         "electrobun": {
           "status": "native",
           "mechanism": "Utils.showNotification"
+        },
+        "capacitor": {
+          "status": "plugin",
+          "mechanism": "@capacitor/local-notifications"
+        },
+        "react_native": {
+          "status": "third_party",
+          "mechanism": "@notifee/react-native / expo-notifications"
+        },
+        "flutter": {
+          "status": "third_party",
+          "mechanism": "flutter_local_notifications"
         }
       },
       "evidence_source": [
@@ -1717,6 +2141,18 @@
         "electrobun": {
           "status": "native",
           "mechanism": "GlobalShortcut API"
+        },
+        "capacitor": {
+          "status": "none",
+          "mechanism": "Mobile-focused (no desktop global shortcuts)"
+        },
+        "react_native": {
+          "status": "none",
+          "mechanism": "Not built-in"
+        },
+        "flutter": {
+          "status": "third_party",
+          "mechanism": "hotkey_manager (pub.dev)"
         }
       },
       "evidence_source": [
@@ -1763,6 +2199,18 @@
         "electrobun": {
           "status": "native",
           "mechanism": "Bun.spawn + Utils.openExternal"
+        },
+        "capacitor": {
+          "status": "none",
+          "mechanism": "Mobile sandboxed runtime"
+        },
+        "react_native": {
+          "status": "none",
+          "mechanism": "Mobile sandboxed runtime"
+        },
+        "flutter": {
+          "status": "partial",
+          "mechanism": "dart:io Process (desktop targets only)"
         }
       },
       "evidence_source": [
@@ -1811,6 +2259,18 @@
         "electrobun": {
           "status": "native",
           "mechanism": "bun:sqlite built into Bun runtime"
+        },
+        "capacitor": {
+          "status": "third_party",
+          "mechanism": "@capacitor-community/sqlite"
+        },
+        "react_native": {
+          "status": "third_party",
+          "mechanism": "expo-sqlite / react-native-quick-sqlite"
+        },
+        "flutter": {
+          "status": "third_party",
+          "mechanism": "sqflite / drift"
         }
       },
       "evidence_source": [
@@ -1860,6 +2320,18 @@
         "electrobun": {
           "status": "partial",
           "mechanism": "Preload encryption primitives"
+        },
+        "capacitor": {
+          "status": "third_party",
+          "mechanism": "capacitor-secure-storage-plugin"
+        },
+        "react_native": {
+          "status": "third_party",
+          "mechanism": "expo-secure-store / react-native-keychain"
+        },
+        "flutter": {
+          "status": "third_party",
+          "mechanism": "flutter_secure_storage"
         }
       },
       "evidence_source": [
@@ -1909,6 +2381,18 @@
         "electrobun": {
           "status": "native",
           "mechanism": "open-url event + URL scheme config"
+        },
+        "capacitor": {
+          "status": "plugin",
+          "mechanism": "@capacitor/app appUrlOpen"
+        },
+        "react_native": {
+          "status": "native",
+          "mechanism": "Linking.getInitialURL / addEventListener"
+        },
+        "flutter": {
+          "status": "third_party",
+          "mechanism": "app_links + GoRouter"
         }
       },
       "evidence_source": [
@@ -1957,6 +2441,18 @@
         "electrobun": {
           "status": "none",
           "mechanism": "Not built-in"
+        },
+        "capacitor": {
+          "status": "none",
+          "mechanism": "Desktop-only concept"
+        },
+        "react_native": {
+          "status": "none",
+          "mechanism": "Mobile-focused"
+        },
+        "flutter": {
+          "status": "third_party",
+          "mechanism": "launch_at_startup (pub.dev)"
         }
       },
       "evidence_source": [
@@ -2002,6 +2498,18 @@
         "electrobun": {
           "status": "partial",
           "mechanism": "Managed via launcher/lifecycle"
+        },
+        "capacitor": {
+          "status": "none",
+          "mechanism": "OS Activity launchMode only"
+        },
+        "react_native": {
+          "status": "none",
+          "mechanism": "OS Activity launchMode only"
+        },
+        "flutter": {
+          "status": "third_party",
+          "mechanism": "windows_single_instance"
         }
       },
       "evidence_source": [
@@ -2047,6 +2555,18 @@
         "electrobun": {
           "status": "native",
           "mechanism": "BrowserWindow frame + window-visibility"
+        },
+        "capacitor": {
+          "status": "none",
+          "mechanism": "Mobile full-screen viewport"
+        },
+        "react_native": {
+          "status": "none",
+          "mechanism": "Mobile full-screen viewport"
+        },
+        "flutter": {
+          "status": "third_party",
+          "mechanism": "window_manager (pub.dev)"
         }
       },
       "evidence_source": [
@@ -2094,6 +2614,18 @@
         "electrobun": {
           "status": "native",
           "mechanism": "dragRegions.ts + externalDropFocus.ts"
+        },
+        "capacitor": {
+          "status": "partial",
+          "mechanism": "HTML5 WebView drag-and-drop"
+        },
+        "react_native": {
+          "status": "third_party",
+          "mechanism": "react-native-gesture-handler / desktop DnD"
+        },
+        "flutter": {
+          "status": "native",
+          "mechanism": "Draggable / desktop_drop"
         }
       },
       "evidence_source": [
@@ -2141,6 +2673,18 @@
         "electrobun": {
           "status": "native",
           "mechanism": "electrobun / Hutch CLI (Bun + Zig)"
+        },
+        "capacitor": {
+          "status": "native",
+          "mechanism": "@capacitor/cli (npx cap sync/run)"
+        },
+        "react_native": {
+          "status": "native",
+          "mechanism": "@react-native-community/cli + Expo CLI"
+        },
+        "flutter": {
+          "status": "native",
+          "mechanism": "flutter CLI (Dart)"
         }
       },
       "evidence_source": [
@@ -2189,6 +2733,18 @@
         "electrobun": {
           "status": "native",
           "mechanism": "electrobun npm package + platform tarballs"
+        },
+        "capacitor": {
+          "status": "partial",
+          "mechanism": "Pure Node CLI wrapping Gradle/Xcode"
+        },
+        "react_native": {
+          "status": "partial",
+          "mechanism": "Node CLI + Hermes prebuilt binaries"
+        },
+        "flutter": {
+          "status": "none",
+          "mechanism": "Flutter SDK tarball/fvm (non-npm)"
         }
       },
       "evidence_source": [
@@ -2236,6 +2792,18 @@
         "electrobun": {
           "status": "native",
           "mechanism": "electrobun dev + Vite HMR + console forwarding"
+        },
+        "capacitor": {
+          "status": "native",
+          "mechanism": "cap run -l --external live reload"
+        },
+        "react_native": {
+          "status": "native",
+          "mechanism": "Metro Fast Refresh"
+        },
+        "flutter": {
+          "status": "native",
+          "mechanism": "Flutter Stateful Hot Reload"
         }
       },
       "evidence_source": [
@@ -2283,6 +2851,18 @@
         "electrobun": {
           "status": "native",
           "mechanism": "bunx electrobun init"
+        },
+        "capacitor": {
+          "status": "native",
+          "mechanism": "npm init @capacitor/app"
+        },
+        "react_native": {
+          "status": "native",
+          "mechanism": "npx @react-native-community/cli init / create-expo-app"
+        },
+        "flutter": {
+          "status": "native",
+          "mechanism": "flutter create"
         }
       },
       "evidence_source": [
@@ -2330,6 +2910,18 @@
         "electrobun": {
           "status": "native",
           "mechanism": "linux-webkit-automation + test-apps harness"
+        },
+        "capacitor": {
+          "status": "third_party",
+          "mechanism": "Appium / WebdriverIO"
+        },
+        "react_native": {
+          "status": "third_party",
+          "mechanism": "Detox / Maestro / Appium"
+        },
+        "flutter": {
+          "status": "native",
+          "mechanism": "integration_test + patrol"
         }
       },
       "evidence_source": [
@@ -2377,6 +2969,18 @@
         "electrobun": {
           "status": "native",
           "mechanism": "zstd self-extracting installer + AppImage/tar"
+        },
+        "capacitor": {
+          "status": "none",
+          "mechanism": "No official Linux desktop bundler"
+        },
+        "react_native": {
+          "status": "none",
+          "mechanism": "No official Linux desktop bundler"
+        },
+        "flutter": {
+          "status": "partial",
+          "mechanism": "flutter build linux (community Snap/AppImage)"
         }
       },
       "evidence_source": [
@@ -2421,6 +3025,18 @@
         "electrobun": {
           "status": "native",
           "mechanism": ".app + .dmg + codesign + notarization"
+        },
+        "capacitor": {
+          "status": "none",
+          "mechanism": "Community Electron only"
+        },
+        "react_native": {
+          "status": "third_party",
+          "mechanism": "xcodebuild (react-native-macos)"
+        },
+        "flutter": {
+          "status": "native",
+          "mechanism": "flutter build macos (.app)"
         }
       },
       "evidence_source": [
@@ -2465,6 +3081,18 @@
         "electrobun": {
           "status": "native",
           "mechanism": "Native Windows self-extracting installer + progress UI"
+        },
+        "capacitor": {
+          "status": "none",
+          "mechanism": "Community Electron only"
+        },
+        "react_native": {
+          "status": "third_party",
+          "mechanism": "MSIX (react-native-windows)"
+        },
+        "flutter": {
+          "status": "partial",
+          "mechanism": "flutter build windows (MSIX via pub.dev)"
         }
       },
       "evidence_source": [
@@ -2509,6 +3137,18 @@
         "electrobun": {
           "status": "native",
           "mechanism": "Zig bsdiff binary delta updater (updater.zig)"
+        },
+        "capacitor": {
+          "status": "third_party",
+          "mechanism": "@capawesome/capacitor-live-update / Appflow"
+        },
+        "react_native": {
+          "status": "third_party",
+          "mechanism": "EAS Update / CodePush"
+        },
+        "flutter": {
+          "status": "third_party",
+          "mechanism": "Shorebird code push"
         }
       },
       "evidence_source": [
@@ -2556,6 +3196,18 @@
         "electrobun": {
           "status": "native",
           "mechanism": "GitHub Actions + managed deploys"
+        },
+        "capacitor": {
+          "status": "partial",
+          "mechanism": "Ionic Appflow / Fastlane"
+        },
+        "react_native": {
+          "status": "partial",
+          "mechanism": "EAS Build / Fastlane"
+        },
+        "flutter": {
+          "status": "partial",
+          "mechanism": "Codemagic / Fastlane / GitHub Actions"
         }
       },
       "evidence_source": [
@@ -2604,6 +3256,18 @@
         "electrobun": {
           "status": "native",
           "mechanism": "shared/*-contract.test.ts suite"
+        },
+        "capacitor": {
+          "status": "native",
+          "mechanism": "Capacitor monorepo CI"
+        },
+        "react_native": {
+          "status": "native",
+          "mechanism": "React Native CI + API snapshots"
+        },
+        "flutter": {
+          "status": "native",
+          "mechanism": "Flutter goldens + framework CI"
         }
       },
       "evidence_source": [
@@ -2651,6 +3315,18 @@
         "electrobun": {
           "status": "partial",
           "mechanism": "Internal insights / test-apps"
+        },
+        "capacitor": {
+          "status": "none",
+          "mechanism": "No public continuous benchmark suite"
+        },
+        "react_native": {
+          "status": "partial",
+          "mechanism": "Internal Perf / RNTester benchmarks"
+        },
+        "flutter": {
+          "status": "native",
+          "mechanism": "Flutter devicelab benchmarks"
         }
       },
       "evidence_source": [
@@ -2698,6 +3374,18 @@
         "electrobun": {
           "status": "none",
           "mechanism": "Standard Bun.spawn without Landlock/Seatbelt wrapper"
+        },
+        "capacitor": {
+          "status": "none",
+          "mechanism": "OS mobile app sandbox only (no sidecar confinement)"
+        },
+        "react_native": {
+          "status": "none",
+          "mechanism": "OS mobile app sandbox only"
+        },
+        "flutter": {
+          "status": "none",
+          "mechanism": "OS mobile app sandbox only"
         }
       },
       "evidence_source": [
@@ -2746,6 +3434,18 @@
         "electrobun": {
           "status": "none",
           "mechanism": "TS config object without cross-framework migrator"
+        },
+        "capacitor": {
+          "status": "native",
+          "mechanism": "capacitor.config.ts + npx cap migrate"
+        },
+        "react_native": {
+          "status": "partial",
+          "mechanism": "rn-diff-purge / Expo config schema"
+        },
+        "flutter": {
+          "status": "partial",
+          "mechanism": "dart fix + pubspec schema"
         }
       },
       "evidence_source": [
@@ -2795,6 +3495,18 @@
         "electrobun": {
           "status": "partial",
           "mechanism": "Utils.openExternal / paths"
+        },
+        "capacitor": {
+          "status": "plugin",
+          "mechanism": "@capacitor/browser + @capacitor/network"
+        },
+        "react_native": {
+          "status": "third_party",
+          "mechanism": "Linking + NetInfo + battery plugins"
+        },
+        "flutter": {
+          "status": "plugin",
+          "mechanism": "url_launcher + connectivity_plus + battery_plus"
         }
       },
       "evidence_source": [
@@ -2819,6 +3531,768 @@
         "process_info inspects self-process metrics only (never spawns child processes)"
       ],
       "validation_evidence": "Unit-tested in vulpi/plugins/* and adapters_test.v; TS packages tested in vulpi-apps/js (PR #25, #31, #36)."
+    },
+    {
+      "id": "mobile-safe-area-status-bar",
+      "category": "rendering_webview",
+      "feature": "Mobile safe-area CSS insets, viewport-fit=cover, and status/navigation bar theming",
+      "competitor_support": {
+        "tauri": {
+          "status": "partial",
+          "mechanism": "tauri-plugin-safe-area-insets / manual edge-to-edge"
+        },
+        "electron": {
+          "status": "none",
+          "mechanism": "Desktop only"
+        },
+        "wails": {
+          "status": "none",
+          "mechanism": "No unified mobile status-bar/insets API"
+        },
+        "neutralinojs": {
+          "status": "none",
+          "mechanism": "Desktop only"
+        },
+        "electrobun": {
+          "status": "none",
+          "mechanism": "Desktop only"
+        },
+        "capacitor": {
+          "status": "plugin",
+          "mechanism": "@capacitor/status-bar + SafeArea CSS env()"
+        },
+        "react_native": {
+          "status": "native",
+          "mechanism": "StatusBar + react-native-safe-area-context"
+        },
+        "flutter": {
+          "status": "native",
+          "mechanism": "SafeArea + SystemChrome.setSystemUIOverlayStyle"
+        }
+      },
+      "evidence_source": [
+        "vulpi/webview/webview_android.v",
+        "vulpi/webview/webview_ios.v",
+        "vulpi/schemas/v1/vulpi.config.schema.json"
+      ],
+      "platform_applicability": [
+        "android",
+        "ios"
+      ],
+      "vulpi_status": "planned",
+      "maturity_level": 2,
+      "priority": "P0",
+      "owning_repo": "vulpi",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "Inject --vulpi-safe-area-{top,right,bottom,left} CSS vars from WindowInsetsCompat and UIView.safeAreaInsets",
+        "Add mobile.status_bar schema under schemas/v1/vulpi.config.schema.json and window.set_status_bar adapter"
+      ],
+      "validation_evidence": "Designed for Milestone M2 (v0.18.0) preserving webview.Config field order and zero-value defaults."
+    },
+    {
+      "id": "mobile-runtime-permissions",
+      "category": "security_capabilities",
+      "feature": "Mobile OS runtime permission prompt bridge and AndroidManifest/Info.plist usage keys",
+      "competitor_support": {
+        "tauri": {
+          "status": "native",
+          "mechanism": "tauri::plugin::PermissionState + requestPermissions"
+        },
+        "electron": {
+          "status": "partial",
+          "mechanism": "Desktop session.setPermissionRequestHandler"
+        },
+        "wails": {
+          "status": "none",
+          "mechanism": "Manual native manifest permissions"
+        },
+        "neutralinojs": {
+          "status": "none",
+          "mechanism": "Desktop only"
+        },
+        "electrobun": {
+          "status": "none",
+          "mechanism": "Desktop only"
+        },
+        "capacitor": {
+          "status": "native",
+          "mechanism": "Capacitor Plugin checkPermissions() / requestPermissions()"
+        },
+        "react_native": {
+          "status": "native",
+          "mechanism": "PermissionsAndroid + react-native-permissions"
+        },
+        "flutter": {
+          "status": "third_party",
+          "mechanism": "permission_handler (pub.dev)"
+        }
+      },
+      "evidence_source": [
+        "vulpi/webview/permissions.v",
+        "vulpi/bundler/android.v",
+        "vulpi/bundler/ios.v"
+      ],
+      "platform_applicability": [
+        "android",
+        "ios"
+      ],
+      "vulpi_status": "planned",
+      "maturity_level": 2,
+      "priority": "P0",
+      "owning_repo": "vulpi",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "Enforce deny-by-default capabilities.PermissionSet before prompting Android Activity.requestPermissions or iOS frameworks",
+        "Emit required AndroidManifest uses-permission and Info.plist NS*UsageDescription entries via bundler"
+      ],
+      "validation_evidence": "Scheduled for Milestone M2 (v0.18.0) building on v0.17.1 webview deny-by-default permission gate."
+    },
+    {
+      "id": "mobile-core-plugin-backends",
+      "category": "plugins_core",
+      "feature": "Native Android JNI and iOS UIKit/NWPathMonitor backends for osinfo, power, and connectivity",
+      "competitor_support": {
+        "tauri": {
+          "status": "plugin",
+          "mechanism": "tauri-plugin-os (Kotlin/Swift) + community network/battery"
+        },
+        "electron": {
+          "status": "none",
+          "mechanism": "Desktop only"
+        },
+        "wails": {
+          "status": "experimental",
+          "mechanism": "v3 mobile runtime stubs"
+        },
+        "neutralinojs": {
+          "status": "none",
+          "mechanism": "Desktop only"
+        },
+        "electrobun": {
+          "status": "none",
+          "mechanism": "Desktop only"
+        },
+        "capacitor": {
+          "status": "plugin",
+          "mechanism": "@capacitor/device + @capacitor/network"
+        },
+        "react_native": {
+          "status": "third_party",
+          "mechanism": "react-native-device-info + NetInfo"
+        },
+        "flutter": {
+          "status": "plugin",
+          "mechanism": "device_info_plus + battery_plus + connectivity_plus"
+        }
+      },
+      "evidence_source": [
+        "vulpi/plugins/osinfo/",
+        "vulpi/plugins/power/",
+        "vulpi/plugins/connectivity/"
+      ],
+      "platform_applicability": [
+        "android",
+        "ios"
+      ],
+      "vulpi_status": "partial",
+      "maturity_level": 3,
+      "priority": "P0",
+      "owning_repo": "vulpi",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "Replace mobile stubs with Android Build.MODEL/BatteryManager/ConnectivityManager JNI calls",
+        "Implement iOS UIDevice/NSProcessInfo.thermalState/NWPathMonitor backends"
+      ],
+      "validation_evidence": "Desktop backends at L5-L6; mobile JNI/UIKit telemetry targeted for Milestone M2 (v0.18.0)."
+    },
+    {
+      "id": "mobile-navigation-deep-links-and-back",
+      "category": "runtime_lifecycle",
+      "feature": "Mobile deep-link intent forwarding, Android hardware back callback, and asset:// Range parity",
+      "competitor_support": {
+        "tauri": {
+          "status": "plugin",
+          "mechanism": "tauri-plugin-deep-link + Android back handling"
+        },
+        "electron": {
+          "status": "none",
+          "mechanism": "Desktop only"
+        },
+        "wails": {
+          "status": "experimental",
+          "mechanism": "v3 mobile navigation hooks"
+        },
+        "neutralinojs": {
+          "status": "none",
+          "mechanism": "Desktop only"
+        },
+        "electrobun": {
+          "status": "none",
+          "mechanism": "Desktop only"
+        },
+        "capacitor": {
+          "status": "plugin",
+          "mechanism": "@capacitor/app backButton + appUrlOpen"
+        },
+        "react_native": {
+          "status": "native",
+          "mechanism": "BackHandler + Linking"
+        },
+        "flutter": {
+          "status": "native",
+          "mechanism": "PopScope + app_links"
+        }
+      },
+      "evidence_source": [
+        "vulpi/webview/webview_android.v",
+        "vulpi/webview/webview_ios.v",
+        "vulpi/bundler/android.v",
+        "vulpi/bundler/ios.v"
+      ],
+      "platform_applicability": [
+        "android",
+        "ios"
+      ],
+      "vulpi_status": "planned",
+      "maturity_level": 2,
+      "priority": "P0",
+      "owning_repo": "vulpi",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "Wire Android onNewIntent and iOS openURL into window.__vulpi__.emit via existing @medvednikov deep-link seam",
+        "Wire OnBackPressedCallback to mobile:back_pressed with WebView goBack() fallback and verify asset:// 206 Range + BinaryStore on mobile"
+      ],
+      "validation_evidence": "Extends existing webview/bundler seams for Milestone M2 without creating competing reserved plugin dirs."
+    },
+    {
+      "id": "plugin-mobile-haptics",
+      "category": "plugins_core",
+      "feature": "Cross-platform haptic feedback plugin (impact, notification, selection, vibrate) + TS client",
+      "competitor_support": {
+        "tauri": {
+          "status": "plugin",
+          "mechanism": "tauri-plugin-haptics"
+        },
+        "electron": {
+          "status": "none",
+          "mechanism": "No native mobile haptics API"
+        },
+        "wails": {
+          "status": "experimental",
+          "mechanism": "v3 mobile haptics bindings"
+        },
+        "neutralinojs": {
+          "status": "none",
+          "mechanism": "Desktop only"
+        },
+        "electrobun": {
+          "status": "none",
+          "mechanism": "Desktop only"
+        },
+        "capacitor": {
+          "status": "plugin",
+          "mechanism": "@capacitor/haptics"
+        },
+        "react_native": {
+          "status": "third_party",
+          "mechanism": "expo-haptics / react-native-haptic-feedback"
+        },
+        "flutter": {
+          "status": "native",
+          "mechanism": "flutter/services HapticFeedback"
+        }
+      },
+      "evidence_source": [
+        "vulpi/plugins/adapters/",
+        "js/packages/sdk/"
+      ],
+      "platform_applicability": [
+        "android",
+        "ios",
+        "linux",
+        "macos",
+        "windows"
+      ],
+      "vulpi_status": "planned",
+      "maturity_level": 2,
+      "priority": "P0",
+      "owning_repo": "vulpi",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "Android Vibrator/HapticFeedbackConstants and iOS UIImpactFeedbackGenerator/UINotificationFeedbackGenerator backends",
+        "Deterministic PluginTestHarness tests + @vulpi-apps/plugin-haptics TS client"
+      ],
+      "validation_evidence": "Tier P0 plugin planned for Milestone M2/M3."
+    },
+    {
+      "id": "plugin-mobile-share",
+      "category": "plugins_core",
+      "feature": "Native OS share sheet plugin (text, URL, scoped file URI) + TS client",
+      "competitor_support": {
+        "tauri": {
+          "status": "third_party",
+          "mechanism": "Community share sheet plugin"
+        },
+        "electron": {
+          "status": "partial",
+          "mechanism": "macOS ShareMenu only"
+        },
+        "wails": {
+          "status": "none",
+          "mechanism": "No built-in share sheet plugin"
+        },
+        "neutralinojs": {
+          "status": "none",
+          "mechanism": "Not built-in"
+        },
+        "electrobun": {
+          "status": "none",
+          "mechanism": "Not built-in"
+        },
+        "capacitor": {
+          "status": "plugin",
+          "mechanism": "@capacitor/share"
+        },
+        "react_native": {
+          "status": "native",
+          "mechanism": "Share.share() + react-native-share"
+        },
+        "flutter": {
+          "status": "third_party",
+          "mechanism": "share_plus (pub.dev)"
+        }
+      },
+      "evidence_source": [
+        "vulpi/plugins/adapters/",
+        "js/packages/sdk/"
+      ],
+      "platform_applicability": [
+        "android",
+        "ios",
+        "macos",
+        "linux",
+        "windows"
+      ],
+      "vulpi_status": "planned",
+      "maturity_level": 2,
+      "priority": "P0",
+      "owning_repo": "vulpi",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "Android Intent.ACTION_SEND + FileProvider scoped URI and iOS UIActivityViewController backends",
+        "Deterministic PluginTestHarness tests + @vulpi-apps/plugin-share TS client"
+      ],
+      "validation_evidence": "Tier P0 plugin planned for Milestone M2/M3."
+    },
+    {
+      "id": "plugin-mobile-biometrics",
+      "category": "plugins_core",
+      "feature": "Biometric authentication plugin (FaceID/TouchID, Android BiometricPrompt) + TS client",
+      "competitor_support": {
+        "tauri": {
+          "status": "plugin",
+          "mechanism": "tauri-plugin-biometric"
+        },
+        "electron": {
+          "status": "partial",
+          "mechanism": "systemPreferences.promptTouchID (macOS only)"
+        },
+        "wails": {
+          "status": "experimental",
+          "mechanism": "v3 mobile biometric bindings"
+        },
+        "neutralinojs": {
+          "status": "none",
+          "mechanism": "Not built-in"
+        },
+        "electrobun": {
+          "status": "none",
+          "mechanism": "Not built-in"
+        },
+        "capacitor": {
+          "status": "third_party",
+          "mechanism": "@aparajita/capacitor-biometric-auth"
+        },
+        "react_native": {
+          "status": "third_party",
+          "mechanism": "expo-local-authentication / react-native-biometrics"
+        },
+        "flutter": {
+          "status": "plugin",
+          "mechanism": "local_auth (pub.dev)"
+        }
+      },
+      "evidence_source": [
+        "vulpi/plugins/adapters/",
+        "js/packages/sdk/"
+      ],
+      "platform_applicability": [
+        "android",
+        "ios",
+        "macos",
+        "windows",
+        "linux"
+      ],
+      "vulpi_status": "planned",
+      "maturity_level": 2,
+      "priority": "P0",
+      "owning_repo": "vulpi",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "iOS LAContext and Android BiometricPrompt / KeyguardManager backends with fail-closed desktop fallback",
+        "Deterministic PluginTestHarness + permission-denied tests and @vulpi-apps/plugin-biometrics TS client"
+      ],
+      "validation_evidence": "Tier P0 plugin planned for Milestone M2/M3."
+    },
+    {
+      "id": "plugin-mobile-geolocation",
+      "category": "plugins_core",
+      "feature": "Geolocation plugin (one-shot position and Channel streaming watch) + TS client",
+      "competitor_support": {
+        "tauri": {
+          "status": "plugin",
+          "mechanism": "tauri-plugin-geolocation"
+        },
+        "electron": {
+          "status": "partial",
+          "mechanism": "Web Geolocation API (requires platform key)"
+        },
+        "wails": {
+          "status": "experimental",
+          "mechanism": "v3 mobile geolocation bindings"
+        },
+        "neutralinojs": {
+          "status": "none",
+          "mechanism": "Not built-in"
+        },
+        "electrobun": {
+          "status": "none",
+          "mechanism": "Not built-in"
+        },
+        "capacitor": {
+          "status": "plugin",
+          "mechanism": "@capacitor/geolocation"
+        },
+        "react_native": {
+          "status": "third_party",
+          "mechanism": "expo-location / @react-native-community/geolocation"
+        },
+        "flutter": {
+          "status": "third_party",
+          "mechanism": "geolocator (pub.dev)"
+        }
+      },
+      "evidence_source": [
+        "vulpi/ipc/ipc.v",
+        "vulpi/webview/permissions.v"
+      ],
+      "platform_applicability": [
+        "android",
+        "ios",
+        "macos",
+        "linux",
+        "windows"
+      ],
+      "vulpi_status": "planned",
+      "maturity_level": 2,
+      "priority": "P1",
+      "owning_repo": "vulpi",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "Android LocationManager and iOS CLLocationManager backends with Channel streaming watch_position",
+        "Deterministic PluginTestHarness + permission-denied tests and @vulpi-apps/plugin-geolocation TS client"
+      ],
+      "validation_evidence": "Tier P1 plugin planned for Milestone M4 (v0.19.0)."
+    },
+    {
+      "id": "plugin-mobile-keyboard",
+      "category": "plugins_core",
+      "feature": "Soft-keyboard visibility control, resize mode, and IME height events + TS client",
+      "competitor_support": {
+        "tauri": {
+          "status": "partial",
+          "mechanism": "WebView keyboard events / viewport resize"
+        },
+        "electron": {
+          "status": "none",
+          "mechanism": "Desktop only"
+        },
+        "wails": {
+          "status": "none",
+          "mechanism": "No mobile soft-keyboard API"
+        },
+        "neutralinojs": {
+          "status": "none",
+          "mechanism": "Desktop only"
+        },
+        "electrobun": {
+          "status": "none",
+          "mechanism": "Desktop only"
+        },
+        "capacitor": {
+          "status": "plugin",
+          "mechanism": "@capacitor/keyboard"
+        },
+        "react_native": {
+          "status": "native",
+          "mechanism": "Keyboard module + KeyboardAvoidingView"
+        },
+        "flutter": {
+          "status": "native",
+          "mechanism": "MediaQuery.viewInsets + FocusNode"
+        }
+      },
+      "evidence_source": [
+        "vulpi/webview/webview_android.v",
+        "vulpi/webview/webview_ios.v"
+      ],
+      "platform_applicability": [
+        "android",
+        "ios"
+      ],
+      "vulpi_status": "planned",
+      "maturity_level": 2,
+      "priority": "P1",
+      "owning_repo": "vulpi",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "Expose keyboard.show, keyboard.hide, keyboard.set_resize_mode and emit keyboard:will_show/will_hide height events",
+        "Deterministic PluginTestHarness tests and @vulpi-apps/plugin-keyboard TS client"
+      ],
+      "validation_evidence": "Tier P1 plugin planned for Milestone M4 (v0.19.0)."
+    },
+    {
+      "id": "plugin-mobile-camera",
+      "category": "plugins_core",
+      "feature": "Camera photo capture, media picker, and native barcode/QR scanning + TS client",
+      "competitor_support": {
+        "tauri": {
+          "status": "plugin",
+          "mechanism": "tauri-plugin-barcode-scanner"
+        },
+        "electron": {
+          "status": "partial",
+          "mechanism": "WebRTC getUserMedia only"
+        },
+        "wails": {
+          "status": "none",
+          "mechanism": "No native mobile camera/barcode plugin"
+        },
+        "neutralinojs": {
+          "status": "none",
+          "mechanism": "Desktop only"
+        },
+        "electrobun": {
+          "status": "none",
+          "mechanism": "Desktop only"
+        },
+        "capacitor": {
+          "status": "plugin",
+          "mechanism": "@capacitor/camera + @capacitor/barcode-scanner"
+        },
+        "react_native": {
+          "status": "third_party",
+          "mechanism": "expo-camera / react-native-vision-camera"
+        },
+        "flutter": {
+          "status": "plugin",
+          "mechanism": "camera + image_picker + mobile_scanner"
+        }
+      },
+      "evidence_source": [
+        "vulpi/webview/permissions.v",
+        "vulpi/plugins/adapters/"
+      ],
+      "platform_applicability": [
+        "android",
+        "ios"
+      ],
+      "vulpi_status": "planned",
+      "maturity_level": 2,
+      "priority": "P1",
+      "owning_repo": "vulpi",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "Android Camera2/intent and iOS UIImagePickerController/AVCaptureMetadataOutput without external CocoaPods",
+        "Deterministic PluginTestHarness + permission-denied tests and @vulpi-apps/plugin-camera TS client"
+      ],
+      "validation_evidence": "Tier P1 plugin planned for Milestone M4 (v0.19.0)."
+    },
+    {
+      "id": "dx-mobile-qr-hot-reload",
+      "category": "cli_dx_scaffolding",
+      "feature": "Mobile dev DX: pure-V QR LAN dev server, live asset hot-reload, and adb/simctl auto-deploy",
+      "competitor_support": {
+        "tauri": {
+          "status": "native",
+          "mechanism": "tauri android/ios dev (Cargo + Gradle/Xcode)"
+        },
+        "electron": {
+          "status": "none",
+          "mechanism": "Desktop only"
+        },
+        "wails": {
+          "status": "experimental",
+          "mechanism": "wails3 task mobile dev"
+        },
+        "neutralinojs": {
+          "status": "none",
+          "mechanism": "Desktop only"
+        },
+        "electrobun": {
+          "status": "none",
+          "mechanism": "Desktop only"
+        },
+        "capacitor": {
+          "status": "native",
+          "mechanism": "npx cap run android/ios -l --external"
+        },
+        "react_native": {
+          "status": "native",
+          "mechanism": "Expo Go QR + Metro Fast Refresh"
+        },
+        "flutter": {
+          "status": "native",
+          "mechanism": "flutter run stateful hot reload"
+        }
+      },
+      "evidence_source": [
+        "vulpi/cmd/vulpi/qr.v",
+        "vulpi/cmd/vulpi/dev_mobile.v"
+      ],
+      "platform_applicability": [
+        "android",
+        "ios",
+        "linux",
+        "macos",
+        "windows"
+      ],
+      "vulpi_status": "partial",
+      "maturity_level": 4,
+      "priority": "P0",
+      "owning_repo": "vulpi",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "Pure-V ISO/IEC 18004 QR terminal encoder and token-gated LAN server work offline (implemented in v0.17.1)",
+        "Add frontend asset watcher SSE/WS push and automatic adb/simctl redeploy on V edits"
+      ],
+      "validation_evidence": "cmd/vulpi/qr.v and cmd/vulpi/dev_mobile.v live in v0.17.1; hot-reload and auto-deploy planned for M4."
+    },
+    {
+      "id": "bundler-mobile-android-ios",
+      "category": "packaging_signing",
+      "feature": "Mobile app bundling (Android .apk/.aab via NDK/aapt2/apksigner + iOS .app/.ipa via Xcode/pure-V zip)",
+      "competitor_support": {
+        "tauri": {
+          "status": "native",
+          "mechanism": "tauri android/ios build (Gradle + Xcode)"
+        },
+        "electron": {
+          "status": "none",
+          "mechanism": "Desktop only"
+        },
+        "wails": {
+          "status": "experimental",
+          "mechanism": "v3 experimental mobile packaging"
+        },
+        "neutralinojs": {
+          "status": "none",
+          "mechanism": "Desktop only"
+        },
+        "electrobun": {
+          "status": "none",
+          "mechanism": "Desktop only"
+        },
+        "capacitor": {
+          "status": "native",
+          "mechanism": "Gradle APK/AAB + Xcode archive/IPA"
+        },
+        "react_native": {
+          "status": "native",
+          "mechanism": "Gradle APK/AAB + Xcode archive/IPA / EAS"
+        },
+        "flutter": {
+          "status": "native",
+          "mechanism": "flutter build apk/appbundle/ipa"
+        }
+      },
+      "evidence_source": [
+        "vulpi/bundler/android.v",
+        "vulpi/bundler/ios.v",
+        "vulpi/.github/workflows/ci.yml"
+      ],
+      "platform_applicability": [
+        "android",
+        "ios"
+      ],
+      "vulpi_status": "implemented",
+      "maturity_level": 4,
+      "priority": "P0",
+      "owning_repo": "vulpi",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "vulpi bundle emits signed/aligned Android .apk/.aab and iOS .app/.ipa using pure-V compress.szip",
+        "CI builds mobile-probe APK and iOS Simulator .app cleanly"
+      ],
+      "validation_evidence": "v0.17.1 mobile-android and mobile-ios CI jobs build and verify APK + iOS Simulator .app."
+    },
+    {
+      "id": "benchmarks-mobile-android-ios",
+      "category": "conformance_benchmarks",
+      "feature": "Reproducible Android & iOS CI benchmark suite (vs Capacitor, Tauri v2, React Native, Flutter)",
+      "competitor_support": {
+        "tauri": {
+          "status": "none",
+          "mechanism": "No official continuous mobile head-to-head CI suite"
+        },
+        "electron": {
+          "status": "none",
+          "mechanism": "Desktop only"
+        },
+        "wails": {
+          "status": "none",
+          "mechanism": "No continuous mobile head-to-head CI suite"
+        },
+        "neutralinojs": {
+          "status": "none",
+          "mechanism": "Desktop only"
+        },
+        "electrobun": {
+          "status": "none",
+          "mechanism": "Desktop only"
+        },
+        "capacitor": {
+          "status": "none",
+          "mechanism": "No continuous cross-framework benchmark suite"
+        },
+        "react_native": {
+          "status": "partial",
+          "mechanism": "Internal RN Perf benchmarks only"
+        },
+        "flutter": {
+          "status": "partial",
+          "mechanism": "Flutter devicelab (single-framework)"
+        }
+      },
+      "evidence_source": [
+        "benchmarks/BENCHMARKS.md",
+        "conformance/competitive-matrix.json"
+      ],
+      "platform_applicability": [
+        "android",
+        "ios"
+      ],
+      "vulpi_status": "planned",
+      "maturity_level": 2,
+      "priority": "P0",
+      "owning_repo": "benchmarks",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "Measure clean/incremental build time, APK/IPA size, dev workspace disk, and best-effort emulator/simctl cold launch",
+        "Emit schema 3.0.0 results/mobile_head_to_head.json synced dynamically to vulpi-apps/website"
+      ],
+      "validation_evidence": "Planned for Milestone M5 (android-benchmarks.yml & ios-benchmarks.yml)."
     }
   ]
 }
