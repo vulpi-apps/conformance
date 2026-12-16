@@ -48,7 +48,10 @@
         "electron",
         "wails",
         "neutralinojs",
-        "electrobun"
+        "electrobun",
+        "capacitor",
+        "react_native",
+        "flutter"
       ],
       "properties": {
         "tauri": {
@@ -64,6 +67,15 @@
           "$ref": "#/$defs/competitor_baseline"
         },
         "electrobun": {
+          "$ref": "#/$defs/competitor_baseline"
+        },
+        "capacitor": {
+          "$ref": "#/$defs/competitor_baseline"
+        },
+        "react_native": {
+          "$ref": "#/$defs/competitor_baseline"
+        },
+        "flutter": {
           "$ref": "#/$defs/competitor_baseline"
         }
       }
@@ -232,7 +244,10 @@
             "electron",
             "wails",
             "neutralinojs",
-            "electrobun"
+            "electrobun",
+            "capacitor",
+            "react_native",
+            "flutter"
           ],
           "properties": {
             "tauri": {
@@ -248,6 +263,15 @@
               "$ref": "#/$defs/competitor_support_item"
             },
             "electrobun": {
+              "$ref": "#/$defs/competitor_support_item"
+            },
+            "capacitor": {
+              "$ref": "#/$defs/competitor_support_item"
+            },
+            "react_native": {
+              "$ref": "#/$defs/competitor_support_item"
+            },
+            "flutter": {
               "$ref": "#/$defs/competitor_support_item"
             }
           }

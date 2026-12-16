@@ -85,6 +85,28 @@ class ConformanceTests(unittest.TestCase):
         ]
         self.assertEqual(len(reserved), 14)
         self.assertEqual(set(reserved), set(check.RESERVED_CAPABILITY_IDS))
+        self.assertEqual(
+            set(matrix["competitor_baselines"].keys()),
+            {
+                "tauri",
+                "electron",
+                "wails",
+                "neutralinojs",
+                "electrobun",
+                "capacitor",
+                "react_native",
+                "flutter",
+            },
+        )
+        feat_ids = {f["id"] for f in matrix["features"]}
+        for expected_id in (
+            "mobile-safe-area-status-bar",
+            "mobile-runtime-permissions",
+            "plugin-mobile-haptics",
+            "bundler-mobile-android-ios",
+            "benchmarks-mobile-android-ios",
+        ):
+            self.assertIn(expected_id, feat_ids)
 
     def test_matrix_rejects_duplicate_ids_and_reassigned_reserved_boundary(self) -> None:
         base_dir = Path(__file__).resolve().parent
@@ -109,6 +131,28 @@ class ConformanceTests(unittest.TestCase):
             p_owner.write_text(json.dumps(bad_owner), encoding="utf-8")
             owner_failures = check.validate_competitive_matrix(p_owner, schema_path)
             self.assertTrue(any("medvednikov_reserved" in f for f in owner_failures))
+
+    def test_matrix_rejects_missing_mobile_competitor(self) -> None:
+        base_dir = Path(__file__).resolve().parent
+        schema_path = base_dir / "competitive-matrix.schema.json"
+        matrix = json.loads((base_dir / "competitive-matrix.json").read_text(encoding="utf-8"))
+
+        missing_base = json.loads(json.dumps(matrix))
+        del missing_base["competitor_baselines"]["capacitor"]
+
+        missing_support = json.loads(json.dumps(matrix))
+        del missing_support["features"][0]["competitor_support"]["flutter"]
+
+        with tempfile.TemporaryDirectory() as tmp:
+            p_base = Path(tmp) / "missing_base.json"
+            p_base.write_text(json.dumps(missing_base), encoding="utf-8")
+            base_failures = check.validate_competitive_matrix(p_base, schema_path)
+            self.assertTrue(any("competitor_baselines" in f or "capacitor" in f for f in base_failures))
+
+            p_sup = Path(tmp) / "missing_sup.json"
+            p_sup.write_text(json.dumps(missing_support), encoding="utf-8")
+            sup_failures = check.validate_competitive_matrix(p_sup, schema_path)
+            self.assertTrue(any("competitor_support" in f or "flutter" in f for f in sup_failures))
 
     def test_extract_vulpi_version_supports_vmod_version_v_and_legacy_cli(self) -> None:
         ver, errs = check.extract_vulpi_version(
@@ -165,6 +209,9 @@ class ConformanceTests(unittest.TestCase):
             (root / "plugins" / "sidecar").mkdir(parents=True)
             (root / "plugins" / "sql").mkdir(parents=True)
             (root / "schemas" / "v1").mkdir(parents=True)
+            (root / "fuzz").mkdir(parents=True)
+            (root / "skills").mkdir(parents=True)
+            (root / ".clusterfuzzlite").mkdir(parents=True)
             (root / "bin").mkdir(parents=True)
             (root / "bin" / "test").write_text("#!/bin/sh\n", encoding="utf-8")
             (root / "bin" / "test").chmod(0o755)
@@ -244,10 +291,10 @@ class ConformanceTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             good_repo = Path(tmp) / "examples-good"
-            (good_repo / "capabilities").mkdir(parents=True)
+            (good_repo / "minimal" / "capabilities").mkdir(parents=True)
             (good_repo / "README.md").write_text("# Examples\nSample apps.\n", encoding="utf-8")
             (good_repo / "LICENSE").write_text("MIT License\n", encoding="utf-8")
-            (good_repo / "vulpi.config.json").write_text(
+            (good_repo / "minimal" / "vulpi.config.json").write_text(
                 json.dumps(
                     {
                         "$schema": "https://vulpi-apps.github.io/schemas/v1/vulpi.config.schema.json",
@@ -259,7 +306,7 @@ class ConformanceTests(unittest.TestCase):
                 ),
                 encoding="utf-8",
             )
-            (good_repo / "capabilities" / "default.json").write_text(
+            (good_repo / "minimal" / "capabilities" / "default.json").write_text(
                 json.dumps(
                     {
                         "$schema": "https://vulpi-apps.github.io/schemas/v1/capabilities.schema.json",
@@ -280,10 +327,10 @@ class ConformanceTests(unittest.TestCase):
 
             # Invalid property & wrong $schema must FAIL
             bad_repo = Path(tmp) / "examples-bad"
-            (bad_repo / "capabilities").mkdir(parents=True)
+            (bad_repo / "minimal" / "capabilities").mkdir(parents=True)
             (bad_repo / "README.md").write_text("# Examples\nSample apps.\n", encoding="utf-8")
             (bad_repo / "LICENSE").write_text("MIT License\n", encoding="utf-8")
-            (bad_repo / "vulpi.config.json").write_text(
+            (bad_repo / "minimal" / "vulpi.config.json").write_text(
                 json.dumps(
                     {
                         "$schema": "https://example.com/wrong.schema.json",
@@ -293,7 +340,7 @@ class ConformanceTests(unittest.TestCase):
                 ),
                 encoding="utf-8",
             )
-            (bad_repo / "capabilities" / "default.json").write_text(
+            (bad_repo / "minimal" / "capabilities" / "default.json").write_text(
                 json.dumps(
                     {
                         "allow": [{"window": "main", "command": "fs.read", "effect": "invalid_effect"}]
@@ -343,6 +390,43 @@ class ConformanceTests(unittest.TestCase):
             self.assertEqual(rep.summary["FAIL"], 0, rep.checks)
             self.assertEqual(rep.summary["WARN"], 0, rep.checks)
             self.assertFalse(any(c.id == "4.0-json-schemas-valid" for c in rep.checks))
+
+    def test_repo_standards_checks_benchmarks_and_examples_top_dirs(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            bench_ok = Path(tmp) / "benchmarks"
+            for d in ("apps", "binary-ipc-bench", "e2e-ipc-bench", "tests"):
+                (bench_ok / d).mkdir(parents=True)
+            (bench_ok / "README.md").write_text("# Benchmarks\nBenchmark suite.\n", encoding="utf-8")
+            (bench_ok / "LICENSE").write_text("MIT License\n", encoding="utf-8")
+            (bench_ok / "bench.py").write_text("#!/usr/bin/env python3\n", encoding="utf-8")
+            rep_b_ok = check_repo_standards.audit_repo(
+                bench_ok, repo_name="benchmarks", repo_type="benchmarks"
+            )
+            self.assertEqual(rep_b_ok.summary["FAIL"], 0, rep_b_ok.checks)
+
+            (bench_ok / "unexpected-bench-dir").mkdir()
+            rep_b_bad = check_repo_standards.audit_repo(
+                bench_ok, repo_name="benchmarks", repo_type="benchmarks"
+            )
+            b_chk = next(c for c in rep_b_bad.checks if c.id == "1.2-known-top-dirs")
+            self.assertEqual(b_chk.status, "FAIL")
+
+            ex_ok = Path(tmp) / "examples"
+            for d in ("mobile-probe", "mobile-showcase"):
+                (ex_ok / d).mkdir(parents=True)
+            (ex_ok / "README.md").write_text("# Examples\nSample apps.\n", encoding="utf-8")
+            (ex_ok / "LICENSE").write_text("MIT License\n", encoding="utf-8")
+            rep_e_ok = check_repo_standards.audit_repo(
+                ex_ok, repo_name="examples", repo_type="examples"
+            )
+            self.assertEqual(rep_e_ok.summary["FAIL"], 0, rep_e_ok.checks)
+
+            (ex_ok / "unexpected-example-dir").mkdir()
+            rep_e_bad = check_repo_standards.audit_repo(
+                ex_ok, repo_name="examples", repo_type="examples"
+            )
+            e_chk = next(c for c in rep_e_bad.checks if c.id == "1.2-known-top-dirs")
+            self.assertEqual(e_chk.status, "FAIL")
 
 
 if __name__ == "__main__":

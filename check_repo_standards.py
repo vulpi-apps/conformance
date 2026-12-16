@@ -32,6 +32,7 @@ VMOD_FIELD_RE = re.compile(
 VMOD_DEPS_RE = re.compile(r"dependencies\s*:\s*\[([^\]]*)\]", re.S)
 
 VULPI_KNOWN_TOP_LEVEL_DIRS = {
+    ".clusterfuzzlite",
     ".github",
     "assets",
     "bin",
@@ -40,15 +41,44 @@ VULPI_KNOWN_TOP_LEVEL_DIRS = {
     "cmd",
     "docs",
     "examples",
+    "fuzz",
     "ipc",
     "platform",
     "plugins",
     "runtime",
     "schemas",
+    "skills",
     "tools",
     "updater",
     "webview",
     "window",
+}
+
+BENCHMARKS_KNOWN_TOP_LEVEL_DIRS = {
+    ".github",
+    "apps",
+    "binary-ipc-bench",
+    "e2e-ipc-bench",
+    "ipc-bench",
+    "results",
+    "scripts",
+    "tests",
+}
+
+EXAMPLES_KNOWN_TOP_LEVEL_DIRS = {
+    ".github",
+    "ai-app-playground",
+    "desktop-notes-studio",
+    "ipc-echo",
+    "markdown-editor",
+    "minimal",
+    "mobile-probe",
+    "mobile-showcase",
+    "multimedia-studio",
+    "multi-window",
+    "notes",
+    "plugin-bridge",
+    "streaming-workbench",
 }
 
 # @medvednikov's merged V capability modules under vulpi/plugins/
@@ -722,6 +752,43 @@ def check_generic_repo(
     check_common_docs(report, root, require_license=(report.repo_type != "portal"))
     if report.repo_type == "benchmarks":
         report.add("BENCH-py", "Benchmarks", (root / "bench.py").exists(), "bench.py exists")
+        actual_dirs = {
+            p.name
+            for p in root.iterdir()
+            if p.is_dir()
+            and p.name
+            not in (".git", "build", "dist", "node_modules", "__pycache__", "target")
+        }
+        unregistered = sorted(
+            d for d in actual_dirs if d not in BENCHMARKS_KNOWN_TOP_LEVEL_DIRS
+        )
+        report.add(
+            "1.2-known-top-dirs",
+            "Layout",
+            len(unregistered) == 0,
+            f"Unregistered top-level dirs: {unregistered}"
+            if unregistered
+            else "All top-level dirs match benchmarks knownTopLevelDirs",
+        )
+    elif report.repo_type == "examples":
+        actual_dirs = {
+            p.name
+            for p in root.iterdir()
+            if p.is_dir()
+            and p.name
+            not in (".git", "build", "dist", "node_modules", "__pycache__", "target")
+        }
+        unregistered = sorted(
+            d for d in actual_dirs if d not in EXAMPLES_KNOWN_TOP_LEVEL_DIRS
+        )
+        report.add(
+            "1.2-known-top-dirs",
+            "Layout",
+            len(unregistered) == 0,
+            f"Unregistered top-level dirs: {unregistered}"
+            if unregistered
+            else "All top-level dirs match examples knownTopLevelDirs",
+        )
     elif report.repo_type == "website":
         has_site = (root / "index.html").exists() or (root / "astro.config.mjs").exists()
         report.add("WEB-entry", "Website", has_site, f"Website entrypoint present={has_site}")
