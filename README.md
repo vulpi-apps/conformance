@@ -5,7 +5,7 @@ Cross-repository contract, competitive intelligence, ownership boundary, JSON Sc
 ## Contents
 
 - `competitive-matrix.schema.json` — Draft 2020-12 JSON Schema for the competitive feature matrix.
-- `competitive-matrix.json` — Machine-readable competitive matrix (70 features across Tauri, Electron, Wails, Neutralinojs, Electrobun, Capacitor, React Native, Flutter, desktop/mobile capabilities, Track C thin adapters, and `@medvednikov`'s 14 merged/reserved native capabilities).
+- `competitive-matrix.json` — Machine-readable competitive matrix (74 features across Tauri, Electron, Wails, Neutralinojs, Electrobun, Capacitor, React Native, Flutter, desktop/mobile capabilities, Track C thin adapters, and `@medvednikov`'s 14 merged/reserved native capabilities).
 - `check.py` — Ecosystem conformance runner validating `competitive-matrix.json`, `@medvednikov` boundaries, repo layout, and single-source release consistency (`v.mod`, `cmd/vulpi/version.v` / `cli.v`, `website` / `vulpi-apps.github.io`).
 - `check_repo_standards.py` — Repository standards checker across all 11 `vulpi-apps` repos (`vulpi`, `js`, `examples`, `benchmarks`, `conformance`, `website`, `vulpi-apps.github.io`, `.github`, `action`, `homebrew-tap`, `aur-package`), verifying:
   - Thin Track C TypeScript IPC adapter rules (`plugin-menu`, `plugin-dialog`, `plugin-notification`, `plugin-sidecar`: `@vulpi-apps/api`-only dependency, zero native C/V code, `@medvednikov` co-attribution) vs forbidden competing `plugin-*` slugs (`tray`, `sql`, `autostart`, `shortcuts`, `clipboard`, `secure-storage`, `deep-links`, `single-instance`, `window-bounds`, `file-drop`, etc.).

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-12-16T15:20:00Z",
+  "generated_at": "2026-12-17T00:08:00Z",
   "maturity_scale": {
     "1": "Not started",
     "2": "Designed",
@@ -1033,7 +1033,7 @@
         "vulpi CLI or build hook emits deterministic .d.ts / TS client functions from V typed command declarations",
         "Generated bindings pass tsc --noEmit and match runtime JSON serialization"
       ],
-      "validation_evidence": "vulpi codegen emits deterministic TypeScript definitions and wrappers across 103 CommandSpecs (adapters, dez_adapters, window_host, track_c_adapters, sidecar_adapters)."
+      "validation_evidence": "vulpi codegen emits deterministic TypeScript definitions and wrappers across 125 CommandSpecs (v0.19.0, incl. mobile geolocation/keyboard/camera and webview.capture_snapshot)."
     },
     {
       "id": "ipc-binary-payloads",
@@ -3153,6 +3153,7 @@
       },
       "evidence_source": [
         "vulpi/updater/updater.v",
+        "vulpi/updater/e2e_v2_test.v",
         "vulpi/docs/adr/0008-signed-updater.md",
         "vulpi/schemas/v1/updater.schema.json"
       ],
@@ -3162,7 +3163,7 @@
         "windows"
       ],
       "vulpi_status": "implemented",
-      "maturity_level": 4,
+      "maturity_level": 5,
       "priority": "P0",
       "owning_repo": "vulpi",
       "owner_boundary": "core_team",
@@ -3170,7 +3171,7 @@
         "Fail-closed Ed25519 signature, channel binding, and anti-rollback verified (done L4)",
         "Add live HTTPS manifest/artifact download, SHA-256 verification, atomic binary replace/relaunch, and delta/bsdiff option"
       ],
-      "validation_evidence": "SemVer 2.0.0 prerelease ordering, Ed25519 RFC 8032 verification, HTTPS streaming downloader, atomic swap, rollback markers, and keygen/sign implemented at L4."
+      "validation_evidence": "SemVer 2.0.0 prerelease ordering, Ed25519 RFC 8032 verification, HTTPS streaming downloader, atomic swap, rollback markers, and v0.19.0 (#167) loopback HTTP e2e_v2_test.v suite verified."
     },
     {
       "id": "ci-release-action-sbom-oidc",
@@ -3573,14 +3574,15 @@
       "evidence_source": [
         "vulpi/webview/webview_android.v",
         "vulpi/webview/webview_ios.v",
+        "vulpi/window/window.v",
         "vulpi/schemas/v1/vulpi.config.schema.json"
       ],
       "platform_applicability": [
         "android",
         "ios"
       ],
-      "vulpi_status": "planned",
-      "maturity_level": 2,
+      "vulpi_status": "implemented",
+      "maturity_level": 4,
       "priority": "P0",
       "owning_repo": "vulpi",
       "owner_boundary": "core_team",
@@ -3588,7 +3590,7 @@
         "Inject --vulpi-safe-area-{top,right,bottom,left} CSS vars from WindowInsetsCompat and UIView.safeAreaInsets",
         "Add mobile.status_bar schema under schemas/v1/vulpi.config.schema.json and window.set_status_bar adapter"
       ],
-      "validation_evidence": "Designed for Milestone M2 (v0.18.0) preserving webview.Config field order and zero-value defaults."
+      "validation_evidence": "Shipped in vulpi v0.18.0 (#174, #157): --vulpi-safe-area-{top,right,bottom,left} CSS vars, viewport-fit=cover injection, mobile.status_bar schema, and window.set_status_bar adapter verified."
     },
     {
       "id": "mobile-runtime-permissions",
@@ -3630,6 +3632,7 @@
       },
       "evidence_source": [
         "vulpi/webview/permissions.v",
+        "vulpi/webview/permissions.c.v",
         "vulpi/bundler/android.v",
         "vulpi/bundler/ios.v"
       ],
@@ -3637,8 +3640,8 @@
         "android",
         "ios"
       ],
-      "vulpi_status": "planned",
-      "maturity_level": 2,
+      "vulpi_status": "implemented",
+      "maturity_level": 4,
       "priority": "P0",
       "owning_repo": "vulpi",
       "owner_boundary": "core_team",
@@ -3646,7 +3649,7 @@
         "Enforce deny-by-default capabilities.PermissionSet before prompting Android Activity.requestPermissions or iOS frameworks",
         "Emit required AndroidManifest uses-permission and Info.plist NS*UsageDescription entries via bundler"
       ],
-      "validation_evidence": "Scheduled for Milestone M2 (v0.18.0) building on v0.17.1 webview deny-by-default permission gate."
+      "validation_evidence": "Shipped in vulpi v0.18.0 (#174, #158): deny-by-default permissions.check/query/request bridge, AndroidManifest uses-permission, and Info.plist NS*UsageDescription generation verified."
     },
     {
       "id": "mobile-core-plugin-backends",
@@ -3695,8 +3698,8 @@
         "android",
         "ios"
       ],
-      "vulpi_status": "partial",
-      "maturity_level": 3,
+      "vulpi_status": "implemented",
+      "maturity_level": 4,
       "priority": "P0",
       "owning_repo": "vulpi",
       "owner_boundary": "core_team",
@@ -3704,7 +3707,7 @@
         "Replace mobile stubs with Android Build.MODEL/BatteryManager/ConnectivityManager JNI calls",
         "Implement iOS UIDevice/NSProcessInfo.thermalState/NWPathMonitor backends"
       ],
-      "validation_evidence": "Desktop backends at L5-L6; mobile JNI/UIKit telemetry targeted for Milestone M2 (v0.18.0)."
+      "validation_evidence": "Shipped in vulpi v0.18.0 (#174, #159): native Android JNI and iOS UIKit/Foundation/Network backends for osinfo, power, and connectivity verified at L4."
     },
     {
       "id": "mobile-navigation-deep-links-and-back",
@@ -3754,8 +3757,8 @@
         "android",
         "ios"
       ],
-      "vulpi_status": "planned",
-      "maturity_level": 2,
+      "vulpi_status": "implemented",
+      "maturity_level": 4,
       "priority": "P0",
       "owning_repo": "vulpi",
       "owner_boundary": "core_team",
@@ -3763,7 +3766,7 @@
         "Wire Android onNewIntent and iOS openURL into window.__vulpi__.emit via existing @medvednikov deep-link seam",
         "Wire OnBackPressedCallback to mobile:back_pressed with WebView goBack() fallback and verify asset:// 206 Range + BinaryStore on mobile"
       ],
-      "validation_evidence": "Extends existing webview/bundler seams for Milestone M2 without creating competing reserved plugin dirs."
+      "validation_evidence": "Shipped in vulpi v0.18.0 (#174, #160): Android onNewIntent/OnBackPressedCallback (mobile:back_pressed), iOS UIWindowSceneDelegate/openURL, and asset:// HTTP 206 Range + BinaryStore parity verified."
     },
     {
       "id": "plugin-mobile-haptics",
@@ -3804,8 +3807,10 @@
         }
       },
       "evidence_source": [
+        "vulpi/plugins/haptics/haptics.v",
         "vulpi/plugins/adapters/",
-        "js/packages/sdk/"
+        "js/packages/plugin-haptics/src/index.ts",
+        "examples/mobile-showcase/"
       ],
       "platform_applicability": [
         "android",
@@ -3814,8 +3819,8 @@
         "macos",
         "windows"
       ],
-      "vulpi_status": "planned",
-      "maturity_level": 2,
+      "vulpi_status": "implemented",
+      "maturity_level": 4,
       "priority": "P0",
       "owning_repo": "vulpi",
       "owner_boundary": "core_team",
@@ -3823,7 +3828,7 @@
         "Android Vibrator/HapticFeedbackConstants and iOS UIImpactFeedbackGenerator/UINotificationFeedbackGenerator backends",
         "Deterministic PluginTestHarness tests + @vulpi-apps/plugin-haptics TS client"
       ],
-      "validation_evidence": "Tier P0 plugin planned for Milestone M2/M3."
+      "validation_evidence": "Shipped in vulpi v0.18.0 (#174, #161), js 0.18.0 (#38), and examples/mobile-showcase (#12): Android Vibrator/HapticFeedbackConstants + iOS UIFeedbackGenerator + PluginTestHarness verified."
     },
     {
       "id": "plugin-mobile-share",
@@ -3864,8 +3869,10 @@
         }
       },
       "evidence_source": [
+        "vulpi/plugins/share/share.v",
         "vulpi/plugins/adapters/",
-        "js/packages/sdk/"
+        "js/packages/plugin-share/src/index.ts",
+        "examples/mobile-showcase/"
       ],
       "platform_applicability": [
         "android",
@@ -3874,8 +3881,8 @@
         "linux",
         "windows"
       ],
-      "vulpi_status": "planned",
-      "maturity_level": 2,
+      "vulpi_status": "implemented",
+      "maturity_level": 4,
       "priority": "P0",
       "owning_repo": "vulpi",
       "owner_boundary": "core_team",
@@ -3883,7 +3890,7 @@
         "Android Intent.ACTION_SEND + FileProvider scoped URI and iOS UIActivityViewController backends",
         "Deterministic PluginTestHarness tests + @vulpi-apps/plugin-share TS client"
       ],
-      "validation_evidence": "Tier P0 plugin planned for Milestone M2/M3."
+      "validation_evidence": "Shipped in vulpi v0.18.0 (#174, #161), js 0.18.0 (#38), and examples/mobile-showcase (#12): Android Intent.ACTION_SEND/FileProvider + iOS UIActivityViewController + PluginTestHarness verified."
     },
     {
       "id": "plugin-mobile-biometrics",
@@ -3924,8 +3931,10 @@
         }
       },
       "evidence_source": [
+        "vulpi/plugins/biometrics/biometrics.v",
         "vulpi/plugins/adapters/",
-        "js/packages/sdk/"
+        "js/packages/plugin-biometrics/src/index.ts",
+        "examples/mobile-showcase/"
       ],
       "platform_applicability": [
         "android",
@@ -3934,8 +3943,8 @@
         "windows",
         "linux"
       ],
-      "vulpi_status": "planned",
-      "maturity_level": 2,
+      "vulpi_status": "implemented",
+      "maturity_level": 4,
       "priority": "P0",
       "owning_repo": "vulpi",
       "owner_boundary": "core_team",
@@ -3943,7 +3952,7 @@
         "iOS LAContext and Android BiometricPrompt / KeyguardManager backends with fail-closed desktop fallback",
         "Deterministic PluginTestHarness + permission-denied tests and @vulpi-apps/plugin-biometrics TS client"
       ],
-      "validation_evidence": "Tier P0 plugin planned for Milestone M2/M3."
+      "validation_evidence": "Shipped in vulpi v0.18.0 (#174, #161), js 0.18.0 (#38), and examples/mobile-showcase (#12): iOS LAContext + Android BiometricPrompt/KeyguardManager + fail-closed desktop fallback verified."
     },
     {
       "id": "plugin-mobile-geolocation",
@@ -3984,8 +3993,9 @@
         }
       },
       "evidence_source": [
-        "vulpi/ipc/ipc.v",
-        "vulpi/webview/permissions.v"
+        "vulpi/plugins/geolocation/geolocation.v",
+        "vulpi/plugins/adapters/",
+        "vulpi/cmd/vulpi/codegen_specs.v"
       ],
       "platform_applicability": [
         "android",
@@ -3994,8 +4004,8 @@
         "linux",
         "windows"
       ],
-      "vulpi_status": "planned",
-      "maturity_level": 2,
+      "vulpi_status": "implemented",
+      "maturity_level": 4,
       "priority": "P1",
       "owning_repo": "vulpi",
       "owner_boundary": "core_team",
@@ -4003,7 +4013,7 @@
         "Android LocationManager and iOS CLLocationManager backends with Channel streaming watch_position",
         "Deterministic PluginTestHarness + permission-denied tests and @vulpi-apps/plugin-geolocation TS client"
       ],
-      "validation_evidence": "Tier P1 plugin planned for Milestone M4 (v0.19.0)."
+      "validation_evidence": "Shipped in vulpi v0.19.0 (#176, #163): get_current_position, streaming watch_position, clear_watch with Android JNI/Java + iOS ObjC/C backends, PluginTestHarness, and codegen wiring."
     },
     {
       "id": "plugin-mobile-keyboard",
@@ -4044,15 +4054,16 @@
         }
       },
       "evidence_source": [
-        "vulpi/webview/webview_android.v",
-        "vulpi/webview/webview_ios.v"
+        "vulpi/plugins/keyboard/keyboard.v",
+        "vulpi/plugins/adapters/",
+        "vulpi/cmd/vulpi/codegen_specs.v"
       ],
       "platform_applicability": [
         "android",
         "ios"
       ],
-      "vulpi_status": "planned",
-      "maturity_level": 2,
+      "vulpi_status": "implemented",
+      "maturity_level": 4,
       "priority": "P1",
       "owning_repo": "vulpi",
       "owner_boundary": "core_team",
@@ -4060,7 +4071,7 @@
         "Expose keyboard.show, keyboard.hide, keyboard.set_resize_mode and emit keyboard:will_show/will_hide height events",
         "Deterministic PluginTestHarness tests and @vulpi-apps/plugin-keyboard TS client"
       ],
-      "validation_evidence": "Tier P1 plugin planned for Milestone M4 (v0.19.0)."
+      "validation_evidence": "Shipped in vulpi v0.19.0 (#176, #163): keyboard.show/hide/set_resize_mode and keyboard:will_show/will_hide height events with Android/iOS backends and PluginTestHarness."
     },
     {
       "id": "plugin-mobile-camera",
@@ -4101,15 +4112,16 @@
         }
       },
       "evidence_source": [
-        "vulpi/webview/permissions.v",
-        "vulpi/plugins/adapters/"
+        "vulpi/plugins/camera/camera.v",
+        "vulpi/plugins/adapters/",
+        "vulpi/cmd/vulpi/codegen_specs.v"
       ],
       "platform_applicability": [
         "android",
         "ios"
       ],
-      "vulpi_status": "planned",
-      "maturity_level": 2,
+      "vulpi_status": "implemented",
+      "maturity_level": 4,
       "priority": "P1",
       "owning_repo": "vulpi",
       "owner_boundary": "core_team",
@@ -4117,7 +4129,7 @@
         "Android Camera2/intent and iOS UIImagePickerController/AVCaptureMetadataOutput without external CocoaPods",
         "Deterministic PluginTestHarness + permission-denied tests and @vulpi-apps/plugin-camera TS client"
       ],
-      "validation_evidence": "Tier P1 plugin planned for Milestone M4 (v0.19.0)."
+      "validation_evidence": "Shipped in vulpi v0.19.0 (#176, #163): zero-CocoaPods capture_photo, pick_image, scan_barcode with Android JNI/Java + iOS ObjC/C backends and PluginTestHarness."
     },
     {
       "id": "dx-mobile-qr-hot-reload",
@@ -4159,7 +4171,9 @@
       },
       "evidence_source": [
         "vulpi/cmd/vulpi/qr.v",
-        "vulpi/cmd/vulpi/dev_mobile.v"
+        "vulpi/cmd/vulpi/dev_mobile.v",
+        "vulpi/cmd/vulpi/doctor.v",
+        "examples/mobile-showcase/"
       ],
       "platform_applicability": [
         "android",
@@ -4168,7 +4182,7 @@
         "macos",
         "windows"
       ],
-      "vulpi_status": "partial",
+      "vulpi_status": "implemented",
       "maturity_level": 4,
       "priority": "P0",
       "owning_repo": "vulpi",
@@ -4177,7 +4191,7 @@
         "Pure-V ISO/IEC 18004 QR terminal encoder and token-gated LAN server work offline (implemented in v0.17.1)",
         "Add frontend asset watcher SSE/WS push and automatic adb/simctl redeploy on V edits"
       ],
-      "validation_evidence": "cmd/vulpi/qr.v and cmd/vulpi/dev_mobile.v live in v0.17.1; hot-reload and auto-deploy planned for M4."
+      "validation_evidence": "Shipped in vulpi v0.17.1-v0.19.0 (#176, #163): pure-V QR LAN dev server, SSE live asset reload (/events, asset_seq, optional adb reverse), and `vulpi doctor --target <android|ios> --json`."
     },
     {
       "id": "bundler-mobile-android-ios",
@@ -4276,15 +4290,16 @@
         }
       },
       "evidence_source": [
-        "benchmarks/BENCHMARKS.md",
-        "conformance/competitive-matrix.json"
+        "benchmarks/results/mobile_head_to_head.json",
+        "benchmarks/results/mobile_head_to_head.md",
+        "benchmarks/run_mobile_benchmarks.py"
       ],
       "platform_applicability": [
         "android",
         "ios"
       ],
-      "vulpi_status": "planned",
-      "maturity_level": 2,
+      "vulpi_status": "implemented",
+      "maturity_level": 5,
       "priority": "P0",
       "owning_repo": "benchmarks",
       "owner_boundary": "core_team",
@@ -4292,7 +4307,249 @@
         "Measure clean/incremental build time, APK/IPA size, dev workspace disk, and best-effort emulator/simctl cold launch",
         "Emit schema 3.0.0 results/mobile_head_to_head.json synced dynamically to vulpi-apps/website"
       ],
-      "validation_evidence": "Planned for Milestone M5 (android-benchmarks.yml & ios-benchmarks.yml)."
+      "validation_evidence": "Published in vulpi-apps/benchmarks#30 (f261101): verified v0.17.1 Android & iOS mobile benchmark results committed in results/mobile_head_to_head.json."
+    },
+    {
+      "id": "webview-capture-snapshot",
+      "category": "rendering_webview",
+      "feature": "Cross-platform WebView snapshot capture (`capture_snapshot()` & `webview.capture_snapshot`)",
+      "competitor_support": {
+        "tauri": {
+          "status": "third_party",
+          "mechanism": "OS screenshot / WebView2 CapturePreview via raw handle"
+        },
+        "electron": {
+          "status": "native",
+          "mechanism": "webContents.capturePage()"
+        },
+        "wails": {
+          "status": "none",
+          "mechanism": "No unified cross-OS webview capture API"
+        },
+        "neutralinojs": {
+          "status": "none",
+          "mechanism": "Not built-in"
+        },
+        "electrobun": {
+          "status": "none",
+          "mechanism": "Not built-in"
+        },
+        "capacitor": {
+          "status": "third_party",
+          "mechanism": "Community screenshot plugins"
+        },
+        "react_native": {
+          "status": "third_party",
+          "mechanism": "react-native-view-shot"
+        },
+        "flutter": {
+          "status": "native",
+          "mechanism": "RepaintBoundary / RenderRepaintBoundary.toImage"
+        }
+      },
+      "evidence_source": [
+        "vulpi/webview/webview.v",
+        "vulpi/plugins/adapters/window_host.v"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows",
+        "android",
+        "ios"
+      ],
+      "vulpi_status": "implemented",
+      "maturity_level": 4,
+      "priority": "P1",
+      "owning_repo": "vulpi",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "Native capture_snapshot() implemented across WebKitGTK, macOS WKWebView, iOS WKWebView, WebView2, and Android WebView",
+        "Capability-gated webview.capture_snapshot adapter command wired into 125 CommandSpecs"
+      ],
+      "validation_evidence": "Shipped in vulpi v0.19.0 (#176, #166) across all 5 native WebView backends."
+    },
+    {
+      "id": "bundler-resource-dirs",
+      "category": "packaging_signing",
+      "feature": "Declarative `bundle.resource_dirs` directory-tree payload staging across desktop & mobile",
+      "competitor_support": {
+        "tauri": {
+          "status": "native",
+          "mechanism": "bundle.resources glob/directory mapping"
+        },
+        "electron": {
+          "status": "native",
+          "mechanism": "extraResources in electron-builder / Forge"
+        },
+        "wails": {
+          "status": "partial",
+          "mechanism": "Go embed.FS only"
+        },
+        "neutralinojs": {
+          "status": "partial",
+          "mechanism": "resources.neu archive"
+        },
+        "electrobun": {
+          "status": "native",
+          "mechanism": "build.copy asset directory config"
+        },
+        "capacitor": {
+          "status": "partial",
+          "mechanism": "Native Xcode/Gradle asset folders"
+        },
+        "react_native": {
+          "status": "partial",
+          "mechanism": "Metro assetExts / native resource folders"
+        },
+        "flutter": {
+          "status": "native",
+          "mechanism": "pubspec.yaml flutter.assets directories"
+        }
+      },
+      "evidence_source": [
+        "vulpi/bundler/bundler.v",
+        "vulpi/bundler/android.v",
+        "vulpi/bundler/ios.v",
+        "vulpi/schemas/v1/vulpi.config.schema.json"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows",
+        "android",
+        "ios"
+      ],
+      "vulpi_status": "implemented",
+      "maturity_level": 4,
+      "priority": "P1",
+      "owning_repo": "vulpi",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "bundle.resource_dirs validated in schemas/v1/vulpi.config.schema.json",
+        "Stages directory trees cleanly across Linux, macOS, Windows, Android, and iOS bundlers"
+      ],
+      "validation_evidence": "Shipped in vulpi v0.19.0 (#176, #167) across all desktop and mobile bundlers."
+    },
+    {
+      "id": "runtime-crash-hook",
+      "category": "runtime_lifecycle",
+      "feature": "Sanitized panic and fatal-signal crash hook (`runtime.on_crash` / `CrashReport`)",
+      "competitor_support": {
+        "tauri": {
+          "status": "third_party",
+          "mechanism": "sentry-tauri / panic hook crates"
+        },
+        "electron": {
+          "status": "native",
+          "mechanism": "electron.crashReporter"
+        },
+        "wails": {
+          "status": "partial",
+          "mechanism": "Go recover() / runtime panic handling"
+        },
+        "neutralinojs": {
+          "status": "none",
+          "mechanism": "No built-in crash hook"
+        },
+        "electrobun": {
+          "status": "none",
+          "mechanism": "Standard Bun error hooks"
+        },
+        "capacitor": {
+          "status": "third_party",
+          "mechanism": "Crashlytics / Sentry Capacitor plugins"
+        },
+        "react_native": {
+          "status": "native",
+          "mechanism": "ErrorUtils.setGlobalHandler + native crashlytics"
+        },
+        "flutter": {
+          "status": "native",
+          "mechanism": "FlutterError.onError + PlatformDispatcher.onError"
+        }
+      },
+      "evidence_source": [
+        "vulpi/runtime/crash_hook.v"
+      ],
+      "platform_applicability": [
+        "linux",
+        "macos",
+        "windows",
+        "android",
+        "ios"
+      ],
+      "vulpi_status": "implemented",
+      "maturity_level": 4,
+      "priority": "P1",
+      "owning_repo": "vulpi",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "runtime.on_crash registers sanitized panic/fatal-signal CrashReport callbacks without leaking secrets",
+        "Unit-tested cleanly in runtime crash hook tests"
+      ],
+      "validation_evidence": "Shipped in vulpi v0.19.0 (#176, #167) in runtime/crash_hook.v."
+    },
+    {
+      "id": "examples-mobile-showcase",
+      "category": "cli_dx_scaffolding",
+      "feature": "Mobile showcase & probe reference apps (`examples/mobile-showcase` & `examples/mobile-probe`)",
+      "competitor_support": {
+        "tauri": {
+          "status": "native",
+          "mechanism": "tauri/examples mobile demos"
+        },
+        "electron": {
+          "status": "none",
+          "mechanism": "Desktop only"
+        },
+        "wails": {
+          "status": "experimental",
+          "mechanism": "v3 mobile test apps"
+        },
+        "neutralinojs": {
+          "status": "none",
+          "mechanism": "Desktop only"
+        },
+        "electrobun": {
+          "status": "none",
+          "mechanism": "Desktop only"
+        },
+        "capacitor": {
+          "status": "native",
+          "mechanism": "Capacitor kitchen-sink testapp"
+        },
+        "react_native": {
+          "status": "native",
+          "mechanism": "RNTester showcase app"
+        },
+        "flutter": {
+          "status": "native",
+          "mechanism": "Flutter Gallery / devicelab samples"
+        }
+      },
+      "evidence_source": [
+        "examples/mobile-showcase/",
+        "examples/mobile-probe/",
+        "examples/.github/workflows/ci.yml"
+      ],
+      "platform_applicability": [
+        "android",
+        "ios",
+        "linux",
+        "macos",
+        "windows"
+      ],
+      "vulpi_status": "implemented",
+      "maturity_level": 5,
+      "priority": "P0",
+      "owning_repo": "examples",
+      "owner_boundary": "core_team",
+      "acceptance_criteria": [
+        "Exercises P0 mobile plugins (haptics, share, biometrics), safe-area insets, and deep links",
+        "Verified in examples CI across desktop MockBackend and mobile codegen"
+      ],
+      "validation_evidence": "Merged in vulpi-apps/examples#12 (91383e9) for v0.18.0+."
     }
   ]
 }

@@ -103,10 +103,28 @@ class ConformanceTests(unittest.TestCase):
             "mobile-safe-area-status-bar",
             "mobile-runtime-permissions",
             "plugin-mobile-haptics",
+            "plugin-mobile-geolocation",
+            "plugin-mobile-keyboard",
+            "plugin-mobile-camera",
+            "webview-capture-snapshot",
+            "bundler-resource-dirs",
+            "runtime-crash-hook",
+            "examples-mobile-showcase",
             "bundler-mobile-android-ios",
             "benchmarks-mobile-android-ios",
         ):
             self.assertIn(expected_id, feat_ids)
+        by_id = {f["id"]: f for f in matrix["features"]}
+        for shipped_id in (
+            "plugin-mobile-geolocation",
+            "plugin-mobile-keyboard",
+            "plugin-mobile-camera",
+            "webview-capture-snapshot",
+            "bundler-resource-dirs",
+            "runtime-crash-hook",
+            "examples-mobile-showcase",
+        ):
+            self.assertEqual(by_id[shipped_id]["vulpi_status"], "implemented")
 
     def test_matrix_rejects_duplicate_ids_and_reassigned_reserved_boundary(self) -> None:
         base_dir = Path(__file__).resolve().parent
