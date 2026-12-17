@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-12-17T19:05:00Z",
+  "generated_at": "2026-12-17T21:55:00Z",
   "maturity_scale": {
     "1": "Not started",
     "2": "Designed",
@@ -381,7 +381,7 @@
         "Native webview backends manage multiple independent windows by id",
         "Each window enforces its own window-scoped PermissionSet checks"
       ],
-      "validation_evidence": "Multi-window refcounting, per-window PermissionSet, window.is_visible (WindowVisibilityHost), MonitorWorkArea (work_area on monitors), -d vulpi_allow_devtools release DevTools gating, and @vulpi-apps/window bindings unit and integration tested (v0.20.0)."
+      "validation_evidence": "Multi-window refcounting, per-window PermissionSet, window.is_visible (WindowVisibilityHost), MonitorWorkArea (work_area on monitors), -d vulpi_allow_devtools release DevTools gating, and @vulpi-apps/window bindings unit and integration tested (v0.20.1)."
     },
     {
       "id": "webview-linux-webkitgtk",
@@ -439,7 +439,7 @@
         "bridge-probe passes on both X11 and Wayland sessions with WebKitGTK 4.1",
         "Headless execution returns NoDisplayError before touching GTK"
       ],
-      "validation_evidence": "STATUS.md L6: live DISPLAY :1 bridge-probe granted os.info and denied fs.read; v0.20.0 adds -d vulpi_allow_devtools gating, per-webview async SchemeGate + SchemeResponder, and bridge_main_frame_only support."
+      "validation_evidence": "STATUS.md L6: live DISPLAY :1 bridge-probe granted os.info and denied fs.read; v0.20.1 adds -d vulpi_allow_devtools gating, per-webview async SchemeGate + SchemeResponder, and bridge_main_frame_only support."
     },
     {
       "id": "webview-macos-wkwebview",
@@ -497,7 +497,7 @@
         "macos-15 CI compiles, links, and passes webview unit tests and bridge-probe smoke",
         "Clean teardown removes WKScriptMessageHandler before releasing native state"
       ],
-      "validation_evidence": "STATUS.md L6: macos-15 CI green and manual darwin-smoke verified bridge dispatch; v0.20.0 adds -d vulpi_allow_devtools gating, per-webview async SchemeGate + SchemeResponder, and bridge_main_frame_only support."
+      "validation_evidence": "STATUS.md L6: macos-15 CI green and manual darwin-smoke verified bridge dispatch; v0.20.1 adds -d vulpi_allow_devtools gating, per-webview async SchemeGate + SchemeResponder, and bridge_main_frame_only support."
     },
     {
       "id": "webview-windows-webview2",
@@ -555,7 +555,7 @@
         "windows-2022 CI builds with pinned Microsoft.Web.WebView2 1.0.4370.26 and passes bridge-probe",
         "Bundler stages WebView2Loader.dll beside executable and handles missing Evergreen runtime gracefully"
       ],
-      "validation_evidence": "STATUS.md L6: windows-2022 CI green and windows-smoke verified bridge dispatch; v0.20.0 adds -d vulpi_allow_devtools gating, per-webview async SchemeGate + SchemeResponder, and bridge_main_frame_only support."
+      "validation_evidence": "STATUS.md L6: windows-2022 CI green and windows-smoke verified bridge dispatch; v0.20.1 adds -d vulpi_allow_devtools gating, per-webview async SchemeGate + SchemeResponder, and bridge_main_frame_only support."
     },
     {
       "id": "webview-managed-chromium-cef",
@@ -735,7 +735,7 @@
         "vulpi:// custom protocol registered on WebKitGTK, WKWebView, and WebView2 serving embedded dist assets",
         "SPA routing, MIME types, and capability origin checks work without opening a localhost TCP port"
       ],
-      "validation_evidence": "vulpi://app/ and asset:// custom schemes with per-webview async SchemeGate + SchemeResponder streaming (503 readiness locking) and 206 Partial Content disk streaming verified across 1 GiB fixture at 1374.80 MiB/s (BENCHMARKS.md v0.15.0; async non-blocking SchemeResponder in v0.20.0)."
+      "validation_evidence": "vulpi://app/ and asset:// custom schemes with per-webview async SchemeGate + SchemeResponder streaming (503 readiness locking) and 206 Partial Content disk streaming verified across 1 GiB fixture at 1374.80 MiB/s (BENCHMARKS.md v0.15.0; async non-blocking SchemeResponder in v0.20.1)."
     },
     {
       "id": "webview-gpu-surface-compositing",
@@ -1033,7 +1033,7 @@
         "vulpi CLI or build hook emits deterministic .d.ts / TS client functions from V typed command declarations",
         "Generated bindings pass tsc --noEmit and match runtime JSON serialization"
       ],
-      "validation_evidence": "vulpi codegen emits deterministic TypeScript definitions and wrappers across 126 CommandSpecs (v0.20.0, incl. window.is_visible, MonitorWorkArea, mobile plugins, and webview.capture_snapshot)."
+      "validation_evidence": "vulpi codegen emits deterministic TypeScript definitions and wrappers across 126 CommandSpecs (v0.20.1, incl. window.is_visible, MonitorWorkArea, mobile plugins, and webview.capture_snapshot)."
     },
     {
       "id": "ipc-binary-payloads",
@@ -1217,7 +1217,7 @@
         "Resolve TODO(bridge-origin) on Linux WebKitGTK and macOS WKWebView so capability checks receive real sending frame origin instead of attach-time origin",
         "Cross-origin iframes or external navigations cannot spoof granted origin"
       ],
-      "validation_evidence": "Per-frame origin checks across WebKitGTK/WKWebView/WebView2, optional bridge_main_frame_only enforcement, WebKit ContentRuleList & WebView2 subresource filtering, and per-webview SchemeGate sandboxapp:// frames verified via isolation_adversarial_test.v (v0.20.0)."
+      "validation_evidence": "Per-frame origin checks across WebKitGTK/WKWebView/WebView2, optional bridge_main_frame_only enforcement, WebKit ContentRuleList & WebView2 subresource filtering, and per-webview SchemeGate sandboxapp:// frames verified via isolation_adversarial_test.v (v0.20.1)."
     },
     {
       "id": "security-fs-path-containment",
@@ -1517,7 +1517,7 @@
         "Zero HttpClient denies all URLs; only HTTPS (or loopback) on explicit host allowlist permitted",
         "Support method/headers/body options cleanly beyond GET-only if required"
       ],
-      "validation_evidence": "Pure-V HTTP/1.1 transport (http.request_v2, SSE http.stream, direct-to-disk http.download, multipart) with socket-level http.cancel, OS/env proxy support, macOS/Windows OS root trust stores, and SSRF/DNS-rebinding guards verified in V and @vulpi-apps/plugin-http (v0.20.0)."
+      "validation_evidence": "Pure-V HTTP/1.1 transport (http.request_v2, SSE http.stream, direct-to-disk http.download, multipart) with socket-level http.cancel, OS/env proxy support, macOS/Windows OS root trust stores, and SSRF/DNS-rebinding guards verified in V and @vulpi-apps/plugin-http (v0.20.1)."
     },
     {
       "id": "plugin-log",
@@ -1935,7 +1935,7 @@
         "@medvednikov owns implementation via PR #8 (feat/native-menus-desktop)",
         "Core team preserves WebView interface compatibility (set_menu, show_context_menu) in any test doubles"
       ],
-      "validation_evidence": "v0.20.0 Linux/macOS/Windows menu parity: GDK keyval/unicode accelerator validation, built-in role guard + check-item toggle state sync, optional (x, y) popup coordinates + menu:closed emission across GTK/Cocoa/Win32, and About website_label/icon_rgba support."
+      "validation_evidence": "v0.20.1 Linux/macOS/Windows menu parity: GDK keyval/unicode accelerator validation, built-in role guard + check-item toggle state sync, optional (x, y) popup coordinates + menu:closed emission across GTK/Cocoa/Win32, and About website_label/icon_rgba support."
     },
     {
       "id": "native-dialogs",
@@ -1996,7 +1996,7 @@
         "Zero competing native dialog implementations by core team",
         "Shared capabilities.PermissionSet & ipc.Router remain ready to host dialog.* commands"
       ],
-      "validation_evidence": "@medvednikov native dialogs merged + Track C-1 dialog.* IPC adapters with DynamicGrant minting, XDG Documents save fallback (never cwd), gated automation hook, and thin @vulpi-apps/plugin-dialog TypeScript client (v0.20.0)."
+      "validation_evidence": "@medvednikov native dialogs merged + Track C-1 dialog.* IPC adapters with DynamicGrant minting, XDG Documents save fallback (never cwd), gated automation hook, and thin @vulpi-apps/plugin-dialog TypeScript client (v0.20.1)."
     },
     {
       "id": "native-clipboard",
@@ -2118,7 +2118,7 @@
         "Zero competing notification FFI by core team",
         "platform.Capability.notifications enum entry preserved for @medvednikov"
       ],
-      "validation_evidence": "v0.20.0 Linux/macOS/Windows notification parity: async non-blocking Linux D-Bus Notify, bounded active-ID tracking with NotificationClosed/ActivationToken Wayland focus-present, empty-body + UTF-8 truncation, and configurable click_actions filtering."
+      "validation_evidence": "v0.20.1 Linux/macOS/Windows notification parity: async non-blocking Linux D-Bus Notify, bounded active-ID tracking with NotificationClosed/ActivationToken Wayland focus-present, empty-body + UTF-8 truncation, and configurable click_actions filtering."
     },
     {
       "id": "native-global-shortcuts",
@@ -2591,7 +2591,7 @@
         "Zero competing native window-state persistence plugin by core team",
         "vulpi.window remains pure state logic without disk persistence"
       ],
-      "validation_evidence": "v0.20.0 Linux/macOS/Windows window_bounds parity: Wayland gdk_window_get_state conditional unmaximize/unfullscreen restore fix, Track C-1 window_bounds.* IPC adapters, and @vulpi-apps/api windowBounds."
+      "validation_evidence": "v0.20.1 Linux/macOS/Windows window_bounds parity: Wayland gdk_window_get_state conditional unmaximize/unfullscreen restore fix, Track C-1 window_bounds.* IPC adapters, and @vulpi-apps/api windowBounds."
     },
     {
       "id": "native-drag-and-drop",
@@ -2650,7 +2650,7 @@
       "acceptance_criteria": [
         "Zero competing OS drag-and-drop / drag-region FFI by core team"
       ],
-      "validation_evidence": "v0.20.0 Linux/macOS/Windows DnD parity: GTK drag-motion/drag-data-received vulpi_dragged_file_paths tracking, file_drop.* DynamicGrant adapters, and @vulpi-apps/window onDragDropEvent."
+      "validation_evidence": "v0.20.1 Linux/macOS/Windows DnD parity: GTK drag-motion/drag-data-received vulpi_dragged_file_paths tracking, file_drop.* DynamicGrant adapters, and @vulpi-apps/window onDragDropEvent."
     },
     {
       "id": "cli-native-tooling",
@@ -3414,7 +3414,7 @@
         "Landlock/Seccomp-BPF/setrlimit on Linux, Seatbelt sandbox-exec on macOS, and Win32 Job Objects on Windows enforced atomically on child spawn",
         "confinement.capabilities IPC adapter probes active OS confinement primitives"
       ],
-      "validation_evidence": "v0.20.0 Linux confinement hardening: Landlock ABI 9 RESOLVE_UNIX + full fs access rights, seccomp socket allowlist + x32 (0x40000000) rejection, empty signal mask reset in child, pipe-aware timeout deadlines, and process-group killpg shutdown alongside macOS Seatbelt and Win32 Job Objects."
+      "validation_evidence": "v0.20.1 Linux confinement hardening: Landlock ABI 9 RESOLVE_UNIX + full fs access rights, seccomp socket allowlist + x32 (0x40000000) rejection, empty signal mask reset in child, pipe-aware timeout deadlines, and process-group killpg shutdown alongside macOS Seatbelt and Win32 Job Objects."
     },
     {
       "id": "dx-json-schemas-migration",
@@ -3536,7 +3536,7 @@
         "All 9 non-reserved official plugins expose capability-checked IPC adapters and matching `@vulpi-apps/plugin-*` TS packages",
         "process_info inspects self-process metrics only (never spawns child processes)"
       ],
-      "validation_evidence": "v0.20.0 desktop utilities parity: non-blocking detached opener spawn, OpenerPolicy (URL schemes/hosts, roots, symlink-canonicalized paths), RFC 3986 FileManager1 gdbus ShowItems, Wayland ext-idle-notifier-v1 + fixed XScreenSaverInfo ABI, MultiRootFs FsPolicy, and paths.discover_resource_dir."
+      "validation_evidence": "v0.20.1 desktop utilities parity: non-blocking detached opener spawn, OpenerPolicy (URL schemes/hosts, roots, symlink-canonicalized paths), RFC 3986 FileManager1 gdbus ShowItems, Wayland ext-idle-notifier-v1 + fixed XScreenSaverInfo ABI, MultiRootFs FsPolicy, and paths.discover_resource_dir."
     },
     {
       "id": "mobile-safe-area-status-bar",
