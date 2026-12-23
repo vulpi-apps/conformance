@@ -46,6 +46,14 @@ jobs:
           persist-credentials: false
           path: _v_bootstrap/vc
 
+      - name: Checkout pinned Linux TCC and libgc
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: vlang/tccbin
+          ref: 60d606e37e6afe1ac5801fd88c55036a56b7caae
+          persist-credentials: false
+          path: _v_bootstrap/thirdparty/tcc
+
       - name: Build pinned V compiler
         run: |
           set -euo pipefail
@@ -100,6 +108,14 @@ jobs:
           ref: 57198790d98d7f5d5099a22d062945eb64a128d2
           persist-credentials: false
           path: _v_bootstrap/vc
+
+      - name: Checkout pinned Linux TCC and libgc
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: vlang/tccbin
+          ref: 60d606e37e6afe1ac5801fd88c55036a56b7caae
+          persist-credentials: false
+          path: _v_bootstrap/thirdparty/tcc
 
       - name: Build pinned V compiler
         run: |
