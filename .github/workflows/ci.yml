@@ -52,7 +52,7 @@ jobs:
           v_dir="${RUNNER_TEMP}/v"
           rm -rf "$v_dir"
           mv _v_bootstrap "$v_dir"
-          make -C "$v_dir" v -j"$(nproc)"
+          make -C "$v_dir" local=1 -j"$(nproc)"
 
       - name: Setup V
         uses: vlang/setup-v@39e85ebb450a46c4411a8c23f3fd241e354bdc62
@@ -107,7 +107,7 @@ jobs:
           v_dir="${RUNNER_TEMP}/v"
           rm -rf "$v_dir"
           mv _v_bootstrap "$v_dir"
-          make -C "$v_dir" v -j"$(nproc)"
+          make -C "$v_dir" local=1 -j"$(nproc)"
 
       - name: Setup V
         uses: vlang/setup-v@39e85ebb450a46c4411a8c23f3fd241e354bdc62
