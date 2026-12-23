@@ -3,6 +3,9 @@ name: CI
 permissions:
   contents: read
 
+env:
+  VJOBS: "1"
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -27,13 +30,57 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Checkout pinned V compiler source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: vlang/v
+          ref: 4446856e74ef128041009d756a0edbf8967a7130
+          persist-credentials: false
+          path: _v_bootstrap
+
+      - name: Checkout pinned V bootstrap source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: vlang/vc
+          ref: 57198790d98d7f5d5099a22d062945eb64a128d2
+          persist-credentials: false
+          path: _v_bootstrap/vc
+
+      - name: Checkout pinned Linux TCC and libgc
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: vlang/tccbin
+          ref: 60d606e37e6afe1ac5801fd88c55036a56b7caae
+          persist-credentials: false
+          path: _v_bootstrap/thirdparty/tcc
+
+      - name: Build pinned V compiler
+        run: |
+          set -euo pipefail
+          v_dir="${RUNNER_TEMP}/v"
+          rm -rf "$v_dir"
+          mv _v_bootstrap "$v_dir"
+          make -C "$v_dir" local=1 -j"$(nproc)"
+
+      - name: Setup V
+        uses: vlang/setup-v@39e85ebb450a46c4411a8c23f3fd241e354bdc62
+        with:
+          version: 4446856e74ef128041009d756a0edbf8967a7130
+          path: ${{ runner.temp }}/v
+          cache: false
+
+      - name: Verify V formatting and vet
+        run: |
+          v fmt -verify .
+          v vet .
+
       - name: Run conformance unit tests
-        run: python3 -m unittest discover -v
+        run: v test .
 
       - name: Validate competitive matrix & conformance repo standards
         run: |
-          python3 check.py --matrix-only
-          python3 check_repo_standards.py --repo . --strict
+          v run check.vsh --matrix-only
+          v run check_repo_standards.vsh --repo . --strict
 
   ecosystem-live-check:
     name: Ecosystem Live Consistency Check
@@ -46,7 +93,46 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Checkout pinned V compiler source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: vlang/v
+          ref: 4446856e74ef128041009d756a0edbf8967a7130
+          persist-credentials: false
+          path: _v_bootstrap
+
+      - name: Checkout pinned V bootstrap source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: vlang/vc
+          ref: 57198790d98d7f5d5099a22d062945eb64a128d2
+          persist-credentials: false
+          path: _v_bootstrap/vc
+
+      - name: Checkout pinned Linux TCC and libgc
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: vlang/tccbin
+          ref: 60d606e37e6afe1ac5801fd88c55036a56b7caae
+          persist-credentials: false
+          path: _v_bootstrap/thirdparty/tcc
+
+      - name: Build pinned V compiler
+        run: |
+          set -euo pipefail
+          v_dir="${RUNNER_TEMP}/v"
+          rm -rf "$v_dir"
+          mv _v_bootstrap "$v_dir"
+          make -C "$v_dir" local=1 -j"$(nproc)"
+
+      - name: Setup V
+        uses: vlang/setup-v@39e85ebb450a46c4411a8c23f3fd241e354bdc62
+        with:
+          version: 4446856e74ef128041009d756a0edbf8967a7130
+          path: ${{ runner.temp }}/v
+          cache: false
+
       - name: Run live GitHub ecosystem check
-        run: python3 check.py
+        run: v run check.vsh
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
