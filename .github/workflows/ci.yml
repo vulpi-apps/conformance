@@ -3,6 +3,9 @@ name: CI
 permissions:
   contents: read
 
+env:
+  VJOBS: "1"
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -18,7 +21,7 @@ on:
 
 jobs:
   conformance-tests:
-    name: Conformance Unit, Matrix & Standards Gates
+    name: Conformance Format, Vet, Unit, Matrix & Standards Gates
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -27,13 +30,23 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Setup V
+        uses: vlang/setup-v@39e85ebb450a46c4411a8c23f3fd241e354bdc62
+        with:
+          version: 4446856e74ef128041009d756a0edbf8967a7130
+
+      - name: Verify V formatting and vet
+        run: |
+          v fmt -verify .
+          v vet .
+
       - name: Run conformance unit tests
-        run: python3 -m unittest discover -v
+        run: v test .
 
       - name: Validate competitive matrix & conformance repo standards
         run: |
-          python3 check.py --matrix-only
-          python3 check_repo_standards.py --repo . --strict
+          v run check.vsh --matrix-only
+          v run check_repo_standards.vsh --repo . --strict
 
   ecosystem-live-check:
     name: Ecosystem Live Consistency Check
@@ -46,7 +59,12 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Setup V
+        uses: vlang/setup-v@39e85ebb450a46c4411a8c23f3fd241e354bdc62
+        with:
+          version: 4446856e74ef128041009d756a0edbf8967a7130
+
       - name: Run live GitHub ecosystem check
-        run: python3 check.py
+        run: v run check.vsh
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
