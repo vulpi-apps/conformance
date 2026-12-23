@@ -21,7 +21,7 @@ on:
 
 jobs:
   conformance-tests:
-    name: Conformance Format, Vet, Unit, Matrix & Standards Gates
+    name: Conformance Unit, Matrix & Standards Gates
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
