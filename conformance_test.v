@@ -512,7 +512,7 @@ fn test_benchmarks_tauri_capabilities_fixture_excluded_from_vulpi_schema_check()
 		panic(err)
 	}
 	os.write_file(os.join_path(bench_repo, 'LICENSE'), 'MIT License\n') or { panic(err) }
-	os.write_file(os.join_path(bench_repo, 'bench.py'), '#!/usr/bin/env python3\n') or {
+	os.write_file(os.join_path(bench_repo, 'bench.vsh'), '#!/usr/bin/env -S v run\n') or {
 		panic(err)
 	}
 	os.write_file(os.join_path(bench_repo, 'apps', 'tauri', 'capabilities', 'default.json'),
@@ -547,7 +547,7 @@ fn test_repo_standards_checks_benchmarks_and_examples_top_dirs() {
 		panic(err)
 	}
 	os.write_file(os.join_path(bench_ok, 'LICENSE'), 'MIT License\n') or { panic(err) }
-	os.write_file(os.join_path(bench_ok, 'bench.py'), '#!/usr/bin/env python3\n') or { panic(err) }
+	os.write_file(os.join_path(bench_ok, 'bench.vsh'), '#!/usr/bin/env -S v run\n') or { panic(err) }
 
 	rep_b_ok := conformance.audit_repo(bench_ok,
 		repo_name: 'benchmarks'

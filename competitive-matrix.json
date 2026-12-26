@@ -3335,7 +3335,7 @@
       },
       "evidence_source": [
         "benchmarks/BENCHMARKS.md",
-        "benchmarks/bench.py",
+        "benchmarks/bench.vsh",
         "benchmarks/results/latest.json"
       ],
       "platform_applicability": [
