@@ -3,7 +3,7 @@ module conformance
 import json2
 import os
 
-pub const pinned_v_sha = '4446856e74ef128041009d756a0edbf8967a7130'
+pub const pinned_v_sha = 'd339825c9603448b2cbff630078ffc2b746d5269'
 pub const allowed_v_shas = [pinned_v_sha]!
 
 pub const vulpi_known_top_level_dirs = [
