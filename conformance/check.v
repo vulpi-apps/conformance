@@ -12,7 +12,7 @@ pub const expected_repos = {
 	'vulpi':      ['README.md', 'LICENSE', 'STATUS.md', 'v.mod', 'bin/test', '.github/workflows/ci.yml']
 	'js':         ['README.md', 'LICENSE', 'package.json']
 	'examples':   ['README.md', 'LICENSE']
-	'benchmarks': ['README.md', 'LICENSE', 'bench.py']
+	'benchmarks': ['README.md', 'LICENSE', 'bench.vsh']
 	'website':    ['README.md', 'LICENSE']
 	'.github':    ['CODE_OF_CONDUCT.md', 'SECURITY.md', 'CONTRIBUTING.md']
 }

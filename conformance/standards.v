@@ -32,6 +32,7 @@ pub const vulpi_known_top_level_dirs = [
 pub const benchmarks_known_top_level_dirs = [
 	'.github',
 	'apps',
+	'benchlib',
 	'binary-ipc-bench',
 	'e2e-ipc-bench',
 	'ipc-bench',
@@ -329,7 +330,7 @@ pub fn infer_repo_type(name string, path string) string {
 	if name == 'conformance' || os.exists(os.join_path(path, 'competitive-matrix.json')) {
 		return 'conformance'
 	}
-	if name == 'benchmarks' || os.exists(os.join_path(path, 'bench.py')) {
+	if name == 'benchmarks' || os.exists(os.join_path(path, 'bench.vsh')) {
 		return 'benchmarks'
 	}
 	if name == 'examples' {
@@ -906,8 +907,8 @@ fn check_conformance(mut report RepoReport, root string) {
 fn check_generic_repo(mut report RepoReport, root string, schemas_dir string) {
 	check_common_docs(mut report, root, report.repo_type != 'portal')
 	if report.repo_type == 'benchmarks' {
-		report.add('BENCH-py', 'Benchmarks', os.exists(os.join_path(root, 'bench.py')),
-			'bench.py exists', 'mandatory', false)
+		report.add('BENCH-vsh', 'Benchmarks', os.exists(os.join_path(root, 'bench.vsh')),
+			'bench.vsh exists', 'mandatory', false)
 		unregistered := list_unregistered_top_dirs(root, benchmarks_known_top_level_dirs[..])
 		report.add('1.2-known-top-dirs', 'Layout', unregistered.len == 0, if unregistered.len == 0 {
 			'All top-level dirs match benchmarks knownTopLevelDirs'
